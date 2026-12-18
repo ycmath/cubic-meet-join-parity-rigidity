@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use or build upon this preprint or verification suite, please cite it using these metadata."
+type: software
+title: "Parity Rigidity from Cubic Meet--Join Statistics on the Boolean Cube"
+version: "0.9.0"
+date-released: "2026-12-18"
+license: MIT
+authors:
+  - family-names: Yang
+    given-names: Won Chul
+    orcid: "https://orcid.org/0009-0004-6447-2688"
+repository-code: "https://github.com/ycmath/cubic-meet-join-parity-rigidity"
+abstract: >-
+  Open-access AI-assisted mathematics preprint (v0.9.0) and pure standard-library Python verification
+  suite (1,403,604 deterministic check units) studying inverse parity rigidity for the ternary Boolean
+  lattice statistics M = (X ^ Y) v Z and N = (X v Y) ^ Z over uniform independent samples X, Y, Z
+  from nonempty subsets of {0,1}^n. Establishes all-dimensional multi-layer parity rigidity via
+  Mobius-dual contraction and inclusion/down commutator absorption, sharp resilient and balanced spectral
+  gaps in even dimensions n >= 6, sharp B_6 stability (gap 576, distance bound 5/6144, 24 extremizers
+  from the twelve 2-(6,3,2) block designs), an L-block obstruction to approximate lower-layer
+  stability, and exact integer-box vs balanced Boolean-realizable absorption thresholds. Human author
+  originated the problem and steered research; OpenAI GPT and Google Gemini multi-agent workflows
+  assisted with proof development, verification coding, adversarial cross-auditing, and typesetting.
+keywords:
+  - boolean-functions
+  - walsh-hadamard-transform
+  - resilient-functions
+  - orthogonal-arrays
+  - parity-rigidity
+  - block-designs
+  - ai-assisted-mathematics

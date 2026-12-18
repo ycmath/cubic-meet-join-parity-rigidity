@@ -1,0 +1,1275 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[11pt,reqno]{amsart}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{needspace}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[nopatch=footnote]{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\linespread{1.05}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdfauthor={Won Chul Yang},
+  pdftitle={Parity Rigidity from Cubic Meet-Join Statistics on the Boolean Cube},
+  pdfsubject={Open-access AI-assisted mathematics preprint with deterministic verification supplement},
+  pdfkeywords={Boolean functions, Walsh-Hadamard transform, resilient functions, orthogonal arrays, parity rigidity, block designs, AI-assisted mathematics},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Maj}{Maj}
+\DeclareMathOperator{\med}{med}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Stab}{Stab}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\hatG}{\widehat{G}}
+
+\title[Parity Rigidity on the Boolean Cube]{Parity Rigidity from Cubic Meet--Join Statistics on the Boolean Cube}
+\author{Won Chul Yang}
+\address{Independent Researcher}
+\email{ycmath@naver.com}
+\thanks{Corresponding author. ORCID: \href{https://orcid.org/0009-0004-6447-2688}{0009-0004-6447-2688}. Companion code and verification artifact: \href{https://github.com/ycmath/cubic-meet-join-parity-rigidity}{github.com/ycmath/cubic-meet-join-parity-rigidity}.}
+\date{December 18, 2026}
+
+\subjclass[2020]{06E30, 94D10, 42C10, 05B05}
+\keywords{Boolean functions, Walsh--Hadamard transform, resilient functions, orthogonal arrays, parity rigidity, block designs}
+
+\begin{document}
+
+\begin{abstract}
+Let $X,Y,Z$ be independent uniform samples from a nonempty subset $F$ of the Boolean cube $\{0,1\}^n$, and set $M = (X \wedge Y) \vee Z$ and $N = (X \vee Y) \wedge Z$. Pointwise absorption yields $N \le M$, and their first Hamming moments give $W_1(\mathcal{L}(M),\mathcal{L}(N)) = \sum_{i=1}^n p_i(1-p_i) = \frac{1}{2}\mathbb{E}\,d_H(X,Y)$, where $p_i = \Pr(X_i = 1)$. Hence the distributions of $M$ and $N$ differ whenever $|F| \ge 2$. We investigate the inverse parity-moment problem of determining what Boolean structure is forced when all Walsh--Hadamard coefficients $\widehat{G}_F(\beta)$ of the distribution difference vanish across prescribed Hamming layers $|\beta|$.
+
+For self-dual Boolean functions $F(\mathbf{1}-x) = 1 - F(x)$ on $\{0,1\}^n$ with $n \ge 3$, vanishing on weight $2$ is equivalent to uniform one-coordinate marginals, with a sharp $\ell_2$ lower bound attained by dictators. For every $n \ge 3$, simultaneous vanishing across all even weights $2 \le |\beta| < d_*$, where $d_* = n-1$ for even $n$ and $d_* = n$ for odd $n$, holds if and only if $F$ is a signed parity indicator of weight $d_*$. An exact Möbius-dual contraction handles all intermediate harmonic residuals analytically without bounded-box enumeration. On the single highest proper even layer $q = 2\lfloor(n-1)/2\rfloor$, vanishing characterizes the same signed parity indicators in dimensions $n \in \{3,4,5,6\}$ unconditionally, and in every dimension $n \ge 3$ under $\max(0, q-3)$-resilience (which under self-duality coincides with $(n-4)$-resilience for even $n$ and $(n-3)$-resilience for odd $n$). For every even $n \ge 6$ under $(n-4)$-resilience, the sharp spectral gap $\Delta_n = 2^{n-2}(8 \cdot 3^{n-3} + 14)$ separates self-dual targets $\mathcal{I}_n$ from all non-targets, while $\Delta_n^{\mathrm{bal}} = 2^{n-2}(4 \cdot 3^{n-3} + 2)$ separates the arbitrary balanced zero-odd-spectrum class ($c_A = 0$ for all odd $|A| < n-1$) from all other balanced functions, whereas an explicit $L$-block construction achieves $\sum_{|\beta|=q} E_\beta^2 = o(1)$ with distance $1/2$ from every target parity. In dimension six, exact stability reduces to $\max_{|\beta|=4}|\widehat{G}_F(\beta)| < 576$, with $24$ extremizers built from the twelve $2$-$(6,3,2)$ block designs.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $B_n = \{0,1\}^n$ denote the Boolean cube equipped with coordinatewise meet $x \wedge y$, join $x \vee y$, bitwise exclusive-or $x \oplus y$, Hamming weight $|x| = \sum_{i=1}^n x_i$, Hamming distance $d_H(x,y) = |x \oplus y|$, and antipodal involution $\sigma(x) = \mathbf{1} - x$. For a subset $F \subseteq B_n$, identify $F$ with its indicator $1_F : B_n \to \{0,1\}$ and set $C = |F|$. Whenever $F$ is nonempty, draw $X,Y,Z$ independently and uniformly from $F$ and form the two ternary lattice statistics
+\begin{equation}
+\label{eq:mn-def}
+M(X,Y,Z) = (X \wedge Y) \vee Z,
+\qquad
+N(X,Y,Z) = (X \vee Y) \wedge Z.
+\end{equation}
+Bitwise absorption gives $N(X,Y,Z) \le Z \le M(X,Y,Z)$ throughout $B_n$, with coordinate gap $M_i - N_i = \mathbf{1}_{\{X_i = Y_i \neq Z_i\}}$. Writing $H = \med(X,Y,Z)$ for the coordinatewise lattice median, distributivity yields $M = H \vee Z$, $N = H \wedge Z$, and $M + N = H + Z$.
+
+Write $G_F : B_n \to \Z$ for the unnormalized distribution difference of the two lattice outputs,
+\begin{equation}
+\label{eq:gf-def}
+G_F(u)
+= \bigl|\{(x,y,z) \in F^3 : M(x,y,z) = u\}\bigr|
+- \bigl|\{(x,y,z) \in F^3 : N(x,y,z) = u\}\bigr|,
+\end{equation}
+and define its Walsh--Hadamard coefficients by
+\begin{equation}
+\label{eq:gf-walsh}
+\hatG_F(\beta) = \sum_{u \in B_n} G_F(u)\,\chi_\beta(u),
+\qquad
+\chi_\beta(u) = (-1)^{\sum_{i\in\beta} u_i},
+\qquad \beta \subseteq [n].
+\end{equation}
+Writing $c_A = \sum_{x \in B_n} F(x)\chi_A(x)$ for the unnormalized Walsh--Hadamard transform of $1_F$, each coordinate marginal $p_i = \Pr(X_i = 1)$ satisfies $c_{\{i\}} = C(1 - 2p_i)$. Evaluating the first Hamming moment yields an immediate obstruction to full distribution equality. For any nonempty $F$,
+\[
+W_{1,d_H}(\mathcal{L}(M),\mathcal{L}(N))
+= \sum_{i=1}^n p_i(1-p_i)
+= \frac{1}{2}\mathbb{E}\,d_H(X,Y),
+\qquad
+\frac{\hatG_F(\{i\})}{C^3} = -2p_i(1-p_i).
+\]
+Consequently $G_F \equiv 0$ holds if and only if $|F| \le 1$ (Theorem~\ref{thm:monotone-coupling}). Even though the full laws of $M$ and $N$ must differ on every subset of size at least two, their parity moments $\hatG_F(\beta)$ can still agree on prescribed Hamming layers $|\beta|$. This raises the inverse problem of determining what algebraic structure on $F$ is forced when $\hatG_F(\beta) = 0$ on a given collection of Hamming weights $|\beta|$.
+
+A Boolean function $F : B_n \to \{0,1\}$ is \emph{self-dual} (also termed antipodally asymmetric) if $F(\sigma x) = 1 - F(x)$ for all $x \in B_n$. Equivalently, $F(x) + F(\sigma x) = 1$, so $|F| = 2^{n-1}$ and $c_A = 0$ for every nonempty subset $A \subseteq [n]$ of even cardinality. A function $F$ is $t$-resilient if $F$ is balanced ($|F| = 2^{n-1}$) and $c_A = 0$ for all $1 \le |A| \le t$~\cite{Siegenthaler84,XiaoMassey88,Tarannikov00,Carlet21}. Equivalently, $|F| = 2^{n-1}$ and $F$ forms a binary orthogonal array $\mathrm{OA}(2^{n-1}, n, 2, t)$ in which every $t$-coordinate projection has uniform fiber multiplicities~\cite{HSS99}. For $\alpha \subseteq [n]$ and $\varepsilon \in \{\pm 1\}$, call $F(x) = \frac{1}{2}(1 + \varepsilon\chi_\alpha(x))$ a \emph{signed parity indicator} of weight $|\alpha|$.
+
+\subsection{Main theorems}
+\label{subsec:main-theorems}
+
+Put
+\[
+d_* =
+\begin{cases}
+n-1, & n \text{ even},\\
+n, & n \text{ odd},
+\end{cases}
+\qquad
+q = 2\lfloor (n-1)/2 \rfloor = d_* - 1,
+\]
+and write $\mathcal{I}_n$ for the set of signed parity indicators of weight $d_*$ ($|\mathcal{I}_n| = 2n$ for even $n$, and $|\mathcal{I}_n| = 2$ for odd $n$). Also set $D_n(F) = \max_{|\beta|=q}|\hatG_F(\beta)|$.
+
+Our first main theorem settles the inverse problem completely across all dimensions when even-weight parity moments agree up to the top layer. Its proof is purely analytic and requires no finite enumeration.
+
+\begin{theorem}[All-dimensional multi-layer parity rigidity]
+\label{thm:all-dim-rigidity}
+Let $n \ge 3$ and let $F : B_n \to \{0,1\}$ be self-dual. The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\hatG_F(\beta) = 0$ for every even mask $\beta \subseteq [n]$ satisfying $2 \le |\beta| < d_*$.
+\item The nonconstant Walsh support of $F$ is supported on degree $d_*$.
+\item $F \in \mathcal{I}_n$.
+\end{enumerate}
+Moreover, if all odd Walsh layers of $F$ below degree $q_0 - 1$ vanish for some even $q_0 \in \{2,4,\ldots,q\}$, then vanishing of $\hatG_F(\beta)$ on the truncated range $q_0 \le |\beta| < d_*$ ($|\beta|$ even) already forces $F \in \mathcal{I}_n$.
+\end{theorem}
+
+The weight-two base step in Theorem~\ref{thm:all-dim-rigidity} admits a sharp classification and spectral lower bound valid for every dimension $n \ge 3$ (Theorem~\ref{thm:weight2-all-n}), showing that $\hatG_F(\beta) = 0$ for all $|\beta| = 2$ holds if and only if $F$ is $1$-resilient, with
+\[
+\sum_{1 \le i < j \le n} \left(\frac{\hatG_F(\{i,j\})}{2^{3n-3}}\right)^2
+\ge \frac{1}{4}\left((n-2)\sum_{i=1}^n \left(\frac{c_{\{i\}}}{2^{n-1}}\right)^2
++ \left(\sum_{i=1}^n \frac{c_{\{i\}}}{2^{n-1}}\right)^2\right),
+\]
+attaining equality on dictators. Without self-duality, uniqueness fails on balanced sets because every $\sigma$-symmetric set ($F(\sigma x) = F(x)$) annihilates $\hatG_F(\beta)$ on every even mask, and an explicit mixed balanced family vanishes on every proper even mask in every even dimension $n \ge 4$ (Theorem~\ref{thm:mixed-counterexamples}).
+
+On the single highest proper even layer $|\beta| = q$ alone, rigidity holds universally under $\max(0, q-3)$-resilience. Because $q - 3$ equals $n - 5$ for even $n$ and $n - 4$ for odd $n$, and all nonempty even Walsh layers vanish automatically under self-duality, $\max(0, q-3)$-resilience coincides with $\max(0, n-4)$-resilience (for even $n$) and $\max(0, n-3)$-resilience (for odd $n$) in the self-dual setting, whereas arbitrary balanced functions without self-duality require $(n-4)$-resilience. Sharp spectral gaps hold in every even dimension $n \ge 6$ both with and without self-duality.
+
+\begin{theorem}[Highest-layer rigidity and sharp resilient gaps]
+\label{thm:highest-rung-gaps}
+Let $n \ge 3$, put $q = 2\lfloor (n-1)/2 \rfloor$, and for even $n \ge 6$ (where $q = n-2$) define $\Delta_n = 2^{n-2}(8\cdot 3^{n-3}+14)$ and $\Delta_n^{\mathrm{bal}} = 2^{n-2}(4\cdot 3^{n-3}+2)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $F : B_n \to \{0,1\}$ be self-dual and $\max(0, q-3)$-resilient. Then $D_n(F) = 0$ holds if and only if $F \in \mathcal{I}_n$. For every even $n \ge 6$, either $F \in \mathcal{I}_n$ or $D_n(F) \ge \Delta_n$, with equality achieved on $F(x) = \frac{1}{2}(1 + \chi_{[n]}(x)\Maj(z_1,z_2,z_3))$ and on a distance-$1/2$ extremizer, and every self-dual $(n-4)$-resilient $F$ satisfies
+\[
+\min_{I \in \mathcal{I}_n} \mathbb{E}\bigl[(F-I)^2\bigr] \le \frac{D_n(F)}{2\Delta_n}.
+\]
+\item Let $n \ge 6$ be even and let $F : B_n \to \{0,1\}$ be balanced and $(n-4)$-resilient, with arbitrary antipodal behavior. Then $D_n(F) < \Delta_n^{\mathrm{bal}}$ holds if and only if $c_A = 0$ for every odd $|A| < n-1$, in which case $D_n(F) = 0$. The constant $\Delta_n^{\mathrm{bal}}$ is optimal, attained via $F(x) = \frac{1}{2}(1 + \chi_{[n]}(x)(2\cdot\mathbf{1}_{\{z_1=z_2=z_3=1\}} - 1))$.
+\end{enumerate}
+\end{theorem}
+
+Removing all lower-layer resilience hypotheses succeeds unconditionally in dimensions $n \in \{3,4,5,6\}$ from the single highest proper even layer, and extends through $n = 9$ using additional even layers without weight $2$.
+
+\begin{theorem}[Unconditional low-dimensional classification]
+\label{thm:low-dim-unconditional}
+Within the class of self-dual Boolean functions $F : B_n \to \{0,1\}$, the following characterizations hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For $n \in \{3,4,5,6\}$, $\hatG_F(\beta) = 0$ for all $|\beta| = q$ holds if and only if $F \in \mathcal{I}_n$. For $n \in \{3,4,5\}$ the proof is analytic. For $n=6$, it reduces to four-coordinate factor congruence elimination.
+\item For $n \in \{7,8\}$, vanishing across weights $4$ and $6$ characterizes $\mathcal{I}_n$. For $n=9$, vanishing across weights $4, 6, 8$ characterizes $\mathcal{I}_9$. Both rely on an energy-enhanced overlap certificate forcing $c_1 = 0$ from $|\beta| = 4$ alone.
+\end{enumerate}
+\end{theorem}
+
+In dimensions $n \le 6$, we establish the exact sharp spectral gaps for self-dual functions on $B_3, B_4, B_5, B_6$, proving a tight $L_2$-stability inequality on $B_6$ together with a complete characterization of the $24$ extremizers. At the same time, an explicit infinite family demonstrates that approximate lower-layer Fourier vanishing cannot replace exact resilience in general dimension.
+
+\begin{theorem}[Sharp six-dimensional stability]
+\label{thm:b6-sharp}
+For self-dual Boolean functions $F : B_6 \to \{0,1\}$,
+\[
+D_6(F) < 576 \iff F \in \mathcal{I}_6,
+\qquad
+\min_{I \in \mathcal{I}_6} \mathbb{E}\bigl[(F-I)^2\bigr] \le \frac{5}{6144}\,D_6(F).
+\]
+Both $576$ and $5/6144$ are sharp. Precisely $24$ self-dual functions attain $D_6(F) = 576$ and squared distance $15/32$ from $\mathcal{I}_6$, obtained as $\{x : |x| > 3\} \cup \mathcal{D}$ and their antipodal complements for the twelve $2$-$(6,3,2)$ block designs $\mathcal{D}$. For every $B_4$ self-dual function outside $\mathcal{I}_4$, $D_4(F) \ge 152$ with equality attained, and for $B_5$ on $|\beta|=4$ outside $\mathcal{I}_5$, $D_5(F) \ge 32$ with equality attained at Hamming majority and anti-majority.
+\end{theorem}
+
+\begin{theorem}[Obstruction to approximate lower-layer stability]
+\label{thm:fkn-obstruction}
+For every integer $L \ge 4$, set $m = \lfloor (7/4)^L \rfloor$, $k = mL$, $q = 4k + 2$, and $n = q + 2$. There exists a self-dual Boolean function $F_L : B_n \to \{0,1\}$ whose centered sign function $f_L = 2F_L - 1$ has Fourier mass below weight $q - 1$ satisfying $\sum_{|A| < q-1} \widehat{f_L}(A)^2 \le 4m 2^{1-L} \to 0$, whose normalized $q$-mask errors satisfy
+\[
+\sum_{|\beta|=q} \left(\frac{2^{2q-1}\hatG_{F_L}(\beta)}{2^{3n-3}(3^{q-1}+1)}\right)^2 \to 0 \qquad (L \to \infty),
+\]
+and yet $\min_{I \in \mathcal{I}_n} \mathbb{E}[(F_L - I)^2] = 1/2$.
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the proved classifications, hypotheses, and sharp gaps across dimensions.
+
+\begin{table}[t]
+\centering
+\caption{Summary of proved classifications, hypotheses, and spectral gaps for Boolean functions on $B_n$.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Dimension / Regime & Required layers & Hypotheses & Solutions & Sharp gap / proof \\
+\midrule
+$B_3$, $|\beta|=2$ & $w=2$ & Self-dual & $2$ ($\mathcal{I}_3$) & $32$; analytic \\
+$B_4$, $|\beta|=2$ & $w=2$ & Self-dual & $8$ ($\mathcal{I}_4$) & $152$; analytic \\
+$B_5$, $|\beta|=4$ & $w=4$ & Self-dual & $2$ ($\mathcal{I}_5$) & Gap $32$ exh., class. analytic \\
+$B_6$, $|\beta|=4$ & $w=4$ & Self-dual & $12$ ($\mathcal{I}_6$) & $576$; finite cert. \\
+$B_7, B_8$, even & $w \in \{4,6\}$ & Self-dual & $2, 16$ ($\mathcal{I}_n$) & Overlap cert. \\
+$B_9$, even & $w \in \{4,6,8\}$ & Self-dual & $2$ ($\mathcal{I}_9$) & Overlap cert. \\
+All $n \ge 3$ & $2 \le |\beta| < d_*$ even & Self-dual & $2n$ (even), $2$ (odd) & Analytic (Thm.~\ref{thm:all-dim-rigidity}) \\
+All $n \ge 3$, top & $w = q$ & Self-dual, $\max(0,q-3)$-res. & $\mathcal{I}_n$ & $\Delta_n$ (even $n \ge 6$); analytic \\
+Even $n \ge 6$, top & $w = n-2$ & Balanced, $(n-4)$-res. & Zero odd $< n-1$ & $\Delta_n^{\mathrm{bal}}$; analytic \\
+$B_6$, $\le 2$ defects & $w=4$ & $\le 2$ defective pairs & $12$ ($\mathcal{I}_6$) & Closure ($52$ orbits) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Literature context and structure of the proofs}
+\label{subsec:literature}
+
+Boolean Fourier analysis~\cite{ODonnell14} studies how spectral concentration determines combinatorial structure. A classical theorem of Nisan and Szegedy~\cite{NisanSzegedy94} bounds the number of relevant coordinates of real-degree-$d$ Boolean functions, while Friedgut's junta theorem~\cite{Friedgut98} bounds junta distance via total influence, the Friedgut--Kalai--Naor theorem~\cite{FKN02} shows that Boolean functions concentrated on levels at most $1$ are close to constants or dictators, and bounded-tail results~\cite{DFKO07} treat small weight above degree $d$. In Theorems~\ref{thm:all-dim-rigidity} and~\ref{thm:highest-rung-gaps}, twisting by full parity $\chi_{[n]}$ converts $\max(0,q-3)$-resilient self-dual functions (which coincide under self-duality with $(n-4)$-resilient functions for even $n$ and $(n-3)$-resilient functions for odd $n$) into sign-valued polynomials of degree at most $3$. However, in arbitrary dimension, individual cubic meet--join tests reveal the containment sum $U_{q-1}c_{q-1}$ only as their linear part coupled to nonlinear cubic residuals in $P_{n,q}$, requiring lower-layer vanishing and absorption before $U_{q-1}c_{q-1} = 0$ follows. Moreover, degree-$(n-1)$ polynomial separation holds in every even dimension $n \ge 4$ (Theorem~\ref{thm:degree-separation}).
+
+Exact vanishing of $\hatG_F(\beta)$ on the high-rung polynomial $P_{n,q}$ also uncovers a sharp distinction between unrestricted integer coefficient boxes and Boolean-realizable projections. On unrestricted even boxes, the $q=4$ integer-box argument absorbs down to $n=8$ and fails first at $n=9$, while balanced Boolean realizability delays off-sum roots of $P_{n,4}$ until $n=14$ (Section~\ref{sec:thresholds}).
+
+Analogous degree-to-junta phenomena have been studied extensively on constant-weight slices of $B_n$ using orthogonal slice bases~\cite{Filmus16basis}, FKN-type stability on slices~\cite{Filmus16,KellerKlein20}, and junta degree thresholds~\cite{FilmusIhringer19,Filmus23}. Here the domain stays the full cube $B_n$ and the constraint is nonlinear meet--join agreement in place of low algebraic degree, where Gottlieb's incidence matrix rank theorem~\cite{Gottlieb66} provides injectivity of the up-operator $U_k$ in the lower half of the Boolean lattice and our M\"obius-dual contraction controls the upper half without reducing intermediate residuals to zero.
+
+Section~\ref{sec:coupling} develops the monotone coupling, Wasserstein distance, exact contractions, and single-character formulas. Section~\ref{sec:weight2} treats weight-two rigidity, all-even degree separation, and balanced non-self-dual counterexamples. Section~\ref{sec:multilayer} proves Theorem~\ref{thm:all-dim-rigidity}. Section~\ref{sec:highest-rung} proves Theorem~\ref{thm:highest-rung-gaps}. Section~\ref{sec:low-dim} proves Theorem~\ref{thm:low-dim-unconditional}. Section~\ref{sec:stability} proves Theorems~\ref{thm:b6-sharp} and~\ref{thm:fkn-obstruction} along with defect extensions. Section~\ref{sec:thresholds} settles the $q=4$ absorption thresholds and states three open problems. Appendices~\ref{app:box-absorption} and~\ref{app:supplement} record the unrestricted integer-box absorption proof and the map to the companion computational supplement.
+\section{Coupling, projection biases, and exact Walsh contractions}
+\label{sec:coupling}
+
+Let $\varnothing \ne F \subseteq B_n$ have size $C = |F|$, and let $X,Y,Z$ be independent uniform draws from $F$. Write $z_i = (-1)^{x_i} \in \{\pm 1\}$ for the sign coordinates of $x \in B_n$, and write $z_S = \prod_{i \in S} z_i = \chi_S(x)$ for $S \subseteq [n]$ and $z|_S = (z_i)_{i \in S} \in \{\pm 1\}^S$ for the restricted coordinate tuple. Notice that $c_S = \sum_{x \in F} \chi_S(x) = C\,\mathbb{E}[\chi_S(X)]$.
+
+\subsection{Monotone coupling and first-moment obstruction}
+\label{subsec:coupling}
+
+Coordinatewise absorption governs the difference between $M(X,Y,Z) = (X \wedge Y) \vee Z$ and $N(X,Y,Z) = (X \vee Y) \wedge Z$. Writing $H = \med(X,Y,Z) = (X\wedge Y)\vee(Y\wedge Z)\vee(Z\wedge X)$ for the coordinatewise median, checking the eight single-bit triples $(X_i,Y_i,Z_i) \in \{0,1\}^3$ gives
+\[
+M_i - N_i = X_i Y_i(1-Z_i) + (1-X_i)(1-Y_i)Z_i = \mathbf{1}_{\{X_i = Y_i \neq Z_i\}},
+\]
+together with $M = H \vee Z$, $N = H \wedge Z$, $M + N = H + Z$, and $M \oplus N = H \oplus Z$. Thus $N \le M$ everywhere, and bit-by-bit summation yields the Hamming slack identity
+\[
+d_H(M,N) = \frac{d_H(X,Z) + d_H(Y,Z) - d_H(X,Y)}{2}.
+\]
+Equip $B_n$ with weighted Hamming distance $d_a(u,v) = \sum_{i=1}^n a_i |u_i - v_i|$ for weights $a_i \ge 0$ (a metric whenever every $a_i > 0$, and a pseudometric in general), and define the Boolean noise stability $\Stab_\rho(F) = \sum_{A \subseteq [n]} (c_A / 2^n)^2 \rho^{|A|}$ at density $\mu = C/2^n$~\cite{ODonnell14}.
+
+\begin{theorem}[Monotone coupling and first-moment obstruction]
+\label{thm:monotone-coupling}
+Let $\varnothing \ne F \subseteq B_n$ with $C = |F|$ and $p_i = \Pr(X_i = 1) = \frac{1}{2}(1 - c_{\{i\}}/C)$. Then $N \le M$ coordinatewise, and for every $\phi : B_n \to \R$,
+\[
+\sum_{u \in B_n} \phi(u) G_F(u) = C^3 \mathbb{E}[\phi(M) - \phi(N)].
+\]
+In particular, every coordinatewise monotone function $\phi$ satisfies $\sum_u \phi(u)G_F(u) \ge 0$, and
+\begin{align*}
+\hatG_F(\{i\}) &= -\frac{C}{2}(C^2 - c_{\{i\}}^2) = -2C^3 p_i(1-p_i),\\
+\sum_{u \in B_n} |u|\,G_F(u) &= C^3 \sum_{i=1}^n p_i(1-p_i)
+= \frac{C}{4}\left(n C^2 - \sum_{i=1}^n c_{\{i\}}^2\right).
+\end{align*}
+Consequently $G_F \equiv 0$ holds if and only if $|F| \le 1$. Moreover,
+\[
+W_{1,d_a}(\mathcal{L}(M),\mathcal{L}(N)) = \sum_{i=1}^n a_i p_i(1-p_i),
+\]
+and at $a \equiv 1$, $W_{1,d_H}(\mathcal{L}(M),\mathcal{L}(N)) = \frac{n}{4} - \frac{\Stab'_0(F)}{4\mu^2} = \frac{1}{2}\mathbb{E}\,d_H(X,Y)$, with sharp maximum $n\lfloor C^2/4\rfloor / C^2$ at fixed size $C$.
+\end{theorem}
+
+\begin{proof}
+Since $X_i,Y_i,Z_i$ are independent Bernoulli($p_i$) variables, $\mathbb{E}[M_i - N_i] = p_i^2(1-p_i) + (1-p_i)^2 p_i = p_i(1-p_i)$. On each bit, $\chi_{\{i\}}(M) - \chi_{\{i\}}(N) = -2(M_i - N_i)$, proving the singleton formula, and summing over $i$ using $|u| = \frac{1}{2}\sum_{i=1}^n(1 - \chi_{\{i\}}(u))$ together with $\hatG_F(\varnothing) = 0$ gives the first-moment identity. If $|F| \ge 2$, two distinct elements of $F$ disagree in some coordinate $i$, forcing $0 < p_i < 1$ and hence $\sum_u |u|G_F(u) > 0$. Conversely, any subset of cardinality at most $1$ has $M=N$ on all triples.
+
+For any coupling $(U,V)$ of $(\mathcal{L}(M),\mathcal{L}(N))$, the triangle inequality gives $\mathbb{E}\,d_a(U,V) \ge \sum_i a_i|\mathbb{E}U_i - \mathbb{E}V_i| = \sum_i a_i p_i(1-p_i)$, and the natural coupling $(M,N)$ achieves equality because $N \le M$ everywhere. Taking $a \equiv 1$ yields $W_{1,d_H} = \sum_i p_i(1-p_i) = \frac{1}{2}\mathbb{E}\,d_H(X,Y)$ since $\Pr(X_i \neq Y_i) = 2p_i(1-p_i)$, while differentiating $\Stab_\rho(F)$ at $\rho=0$ gives $\Stab'_0(F)/\mu^2 = \sum_i (c_{\{i\}}/C)^2$. Finally, $c_{\{i\}} \equiv C \pmod 2$ gives $\max c_{\{i\}}^2$ minimal at $|c_{\{i\}}| = C \bmod 2$, which is attained simultaneously for all $i \in [n]$ by choosing $\lfloor C/2 \rfloor$ antipodal pairs (together with one arbitrary point when $C$ is odd), yielding $C^2 - c_{\{i\}}^2 \le 4\lfloor C^2/4\rfloor$.
+\end{proof}
+
+\subsection{Three-sample disagreement test and projection biases}
+\label{subsec:disagreement}
+
+Put $E = M \oplus N$ and $r_A = c_A / C = \mathbb{E}[\chi_A(X)]$. On a single bit with sign variables $x,y,z \in \{\pm 1\}$, direct check gives $(-1)^{E_i} = (1 - xy + xz + yz)/2$. Expanding $\prod_{i\in\beta} (-1)^{E_i}$ and taking independent expectations over $X,Y,Z \in F$ gives
+\[
+\mathbb{E}[\chi_\beta(E)] = 2^{-|\beta|}\sum_{P,Q \subseteq \beta} (-1)^{|P \cap Q|} r_P r_Q r_{P \triangle Q}.
+\]
+Because $\chi_\beta(M) - \chi_\beta(N) = -2\chi_\beta(N)\mathbf{1}_{\{\chi_\beta(M) \neq \chi_\beta(N)\}}$, one has $\Pr\{\chi_\beta(M)\neq\chi_\beta(N)\} = \frac{1}{2}(1 - \mathbb{E}[\chi_\beta(E)])$ while $\hatG_F(\beta)/C^3 = -2\mathbb{E}[\chi_\beta(N)\mathbf{1}_{\{\chi_\beta(M)\neq\chi_\beta(N)\}}]$. Vanishing of $\hatG_F(\beta)$ expresses exact cancellation between the two parity orientations of disagreement.
+
+In the self-dual setting ($F(\sigma x) = 1 - F(x)$, so $C = 2^{n-1}$), write $f(x) = 2F(x) - 1 \in \{\pm 1\}$ and $L_F = \sum_{|A|\text{ odd}} c_A \chi_A$. Because $1_F = \frac{1}{2}(1 + f)$ and $c_\varnothing = 2^{n-1}$ while $c_A = 0$ for all nonempty even $A$, we have $f = C^{-1} L_F$ on $B_n$. For any $R \subseteq [n]$, the containment sum
+\begin{equation}
+\label{eq:dr-bias}
+D_R(c) = \sum_{\substack{A \subseteq R \\ |A|\text{ odd}}} c_A
+\end{equation}
+equals $C\,\mathbb{E}_{\mathrm{cube}}[f \mid x_R = \mathbf{0}] = C(2^{|R|}\Pr_{X \in F}(X_R = \mathbf{0}) - 1)$, measuring the projection bias of $F$ onto $R$~\cite{HSS99}. More generally, for any mask $\beta$ and $R \subseteq \beta$, define
+\begin{equation}
+\label{eq:ebr-def}
+E_{\beta,R}(c) = \sum_{\substack{A \subseteq \beta,\ |A|\text{ odd} \\ A \supseteq \beta \setminus R}} c_A.
+\end{equation}
+Under the uniform measure on sign coordinates $z \in \{\pm 1\}^n$, conditioning on $z_i = 1$ for $i \in R$ gives $D_R(c) = \mathbb{E}[L_F(z) \mid z_i = 1,\, i \in R]$ and $E_{\beta,R}(c) = \mathbb{E}[z_{\beta\setminus R} L_F(z) \mid z_i = 1,\, i \in R]$. Because $|L_F(z)| = C$ identically on $\{\pm 1\}^n$, every subset satisfies
+\begin{equation}
+\label{eq:dr-ebr-bounds}
+|D_R(c)| \le C,
+\qquad
+|E_{\beta,R}(c)| \le C.
+\end{equation}
+
+\subsection{General Walsh contraction, self-dual form, and M\"obius dual}
+\label{subsec:contractions}
+
+Define the single-bit transforms for $s,t,r \in \{0,1\}$ by
+\[
+A(s,t,r) = \sum_{x,y,z \in \{0,1\}} (-1)^{(x\wedge y)\vee z + sx + ty + rz},
+\qquad
+B(s,t,r) = \sum_{x,y,z \in \{0,1\}} (-1)^{(x\vee y)\wedge z + sx + ty + rz}.
+\]
+Direct inspection across the eight triples $(s,t,r)$ gives the exact factorization
+\begin{equation}
+\label{eq:single-bit-factor}
+A(s,t,r) = 2(-1)^{1+s+t}(-3)^{r(1-s)(1-t)},
+\qquad
+B(s,t,r) = -(-1)^{s+t+r} A(s,t,r).
+\end{equation}
+
+\begin{theorem}[Unrestricted Walsh contraction]
+\label{thm:general-contraction}
+For every subset $F \subseteq B_n$ and every mask $\beta \subseteq [n]$ of weight $w = |\beta|$,
+\begin{equation}
+\label{eq:general-contraction}
+\hatG_F(\beta) = \frac{2}{4^w} \sum_{\substack{A,B,D \subseteq \beta \\ w+|A|+|B|+|D|\text{ odd}}} (-1)^{w+|A|+|B|}(-3)^{|D \setminus (A \cup B)|}\,c_A c_B c_D.
+\end{equation}
+In particular, writing $E$ and $O$ for the even and odd parts of $c$ (with $c_\varnothing \in E$), and setting $T_\beta(a,b,d) = \sum_{A,B,D \subseteq \beta} (-3)^{|D \setminus (A \cup B)|} a_A b_B d_D$,
+\[
+\frac{4^w}{2}\hatG_F(\beta) =
+\begin{cases}
+T_\beta(O,O,O) + T_\beta(E,E,O) - 2T_\beta(O,E,E), & w \text{ even},\\[1mm]
+-T_\beta(E,E,E) - T_\beta(O,O,E) + 2T_\beta(O,E,O), & w \text{ odd}.
+\end{cases}
+\]
+Furthermore, under antipodal complementation $\sigma F(x) = F(\sigma x)$, $\hatG_{\sigma F}(\beta) = (-1)^{w+1}\hatG_F(\beta)$.
+\end{theorem}
+
+\begin{proof}
+Expanding $1_F(x) = 2^{-n}\sum_A c_A \chi_A(x)$ inside the triple sum for $\hatG_F(\beta)$ factors the character sum over coordinates $i \in [n]$ into products of $\sum_{x_i,y_i,z_i \in \{0,1\}}$. For $i \notin \beta$, the sum vanishes unless $i \notin A \cup B \cup D$, in which case it equals $8$. Thus only frequencies $A,B,D \subseteq \beta$ survive, contributing a common prefactor $2^{-3n}\cdot 8^{n-w} = 8^{-w}$. On each $i \in \beta$, the meet and join terms evaluate to $A(s_i,t_i,r_i)$ and $B(s_i,t_i,r_i)$, where $s_i = \mathbf{1}_{\{i\in A\}}$, $t_i = \mathbf{1}_{\{i\in B\}}$, and $r_i = \mathbf{1}_{\{i\in D\}}$. Multiplying~\eqref{eq:single-bit-factor} over $i \in \beta$ gives
+\[
+\prod_{i \in \beta} A(s_i,t_i,r_i) - \prod_{i \in \beta} B(s_i,t_i,r_i)
+= \bigl(1 - (-1)^{w + |A| + |B| + |D|}\bigr) 2^w (-1)^{w+|A|+|B|} (-3)^{|D \setminus (A \cup B)|}.
+\]
+Simplifying $2^w / 8^w = 4^{-w}$ yields~\eqref{eq:general-contraction}. Splitting $c = E + O$ isolates terms where $|A|+|B|+|D|$ has parity opposite to $w$, noting that the two placements $(E,O,E)$ and $(O,E,E)$ coincide by symmetry of $T_\beta$ in its first two slots, and similarly for $(O,E,O)$ and $(E,O,O)$. For antipodal complementation, substituting $c_S(\sigma F) = (-1)^{|S|} c_S(F)$ multiplies each surviving monomial $c_A c_B c_D$ in~\eqref{eq:general-contraction} by $(-1)^{|A|+|B|+|D|} = (-1)^{w+1}$.
+\end{proof}
+
+Specializing~\eqref{eq:general-contraction} to self-dual functions ($E = C\cdot \mathbf{1}_{\{\varnothing\}}$ with $C = 2^{n-1}$) gives a M\"obius-dual expansion on even-weight masks whose signed cubic summands carry non-negative square factors $D_R^2$.
+
+\begin{lemma}[M\"obius-dual contraction]
+\label{lem:mobius-dual}
+Let $F : B_n \to \{0,1\}$ be self-dual ($C = 2^{n-1}$), and let $\beta \subseteq [n]$ have even cardinality $q = |\beta|$. Set $D_R = D_R(c)$ and $E_{\beta,R} = E_{\beta,R}(c)$. Then
+\begin{equation}
+\label{eq:mobius-dual}
+2^{2q-1}\hatG_F(\beta)
+= -C^2 \sum_{\substack{A \subseteq \beta \\ |A|\text{ odd}}} (3^{|A|}+2) c_A
++ \sum_{R \subseteq \beta} (-1)^{|R|} 4^{q-|R|} D_R^2 E_{\beta,R}.
+\end{equation}
+Equivalently, with $T(O,O,O)$ denoting the cubic sum in Theorem~\ref{thm:general-contraction},
+\begin{equation}
+\label{eq:too-identity}
+T_\beta(O,O,O) = \sum_{R \subseteq \beta} (-1)^{|R|} 4^{q-|R|} D_R^2 E_{\beta,R}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $F$ is self-dual, $E = C I$ with $I_\varnothing = 1$ and $I_S = 0$ for $S \neq \varnothing$. In Theorem~\ref{thm:general-contraction} at even weight $q$, $T_\beta(C I, C I, O) = C^2 \sum_{D \subseteq \beta,\, |D|\text{ odd}} (-3)^{|D|} c_D = -C^2 \sum 3^{|D|} c_D$ and $-2T_\beta(O, C I, C I) = -2C^2 \sum c_A$. This gives the linear sum in~\eqref{eq:mobius-dual} because $2^{2q-1} = 4^q / 2$.
+
+For the cubic term $T_\beta(O,O,O)$, substitute the definitions of $D_R$ and $E_{\beta,R}$ into the right-hand side of~\eqref{eq:too-identity}. Fixing odd subsets $A,B,D \subseteq \beta$, the coefficient of $c_A c_B c_D$ equals
+\[
+\sum_{\substack{R \subseteq \beta \\ A \cup B \subseteq R,\ D \supseteq \beta \setminus R}} (-1)^{|R|} 4^{q-|R|}
+= (-1)^q \sum_{A \cup B \cup (\beta \setminus D) \subseteq R \subseteq \beta} (-1)^{|\beta \setminus R|} 4^{|\beta \setminus R|}.
+\]
+Putting $U = \beta \setminus R$, the summation runs over all $U \subseteq D \setminus (A \cup B)$. Using $(-1)^q = 1$ and the binomial theorem gives
+\[
+\sum_{U \subseteq D \setminus (A \cup B)} (-4)^{|U|} = (1 - 4)^{|D \setminus (A \cup B)|} = (-3)^{|D \setminus (A \cup B)|},
+\]
+matching $T_\beta(O,O,O)$ term by term.
+\end{proof}
+
+\begin{corollary}[Highest-layer polynomial]
+\label{cor:highest-poly}
+Suppose $F : B_n \to \{0,1\}$ is self-dual, $|\beta| = q \ge 2$ is even, and $c_A = 0$ for all odd subsets $A \subsetneq \beta$ with $|A| < q - 1$. Put $x_i = c_{\beta \setminus \{i\}}$ for $i \in \beta$, and write $s = \sum_{i \in \beta} x_i$, $Q = \sum_{i \in \beta} x_i^2$, $R = \sum_{i \in \beta} x_i^3$, and $\kappa_q = 3^{q-1} + 2$. Then
+\begin{equation}
+\label{eq:highest-poly}
+\frac{2^{2q-1}\hatG_F(\beta)}{C^3}
+= \frac{1}{C^3}\bigl(s^3 - 4s Q + 4R - \kappa_q C^2 s\bigr)
+= \frac{1}{C^3}\bigl(e_1^3 - 4e_1 e_2 + 12e_3 - \kappa_q C^2 e_1\bigr),
+\end{equation}
+where $e_1,e_2,e_3$ are the elementary symmetric polynomials in $(x_i)_{i \in \beta}$ (with $e_3 = 0$ when $q = 2$).
+\end{corollary}
+
+\begin{proof}
+Under the hypothesis, $D_R = 0$ for every subset $R \subseteq \beta$ of size $|R| \le q - 2$. For $R = \beta \setminus \{i\}$, we have $D_R = x_i$ and $E_{\beta,R} = s - x_i$. For $R = \beta$, we have $D_\beta = E_{\beta,\beta} = s$. Substituting into~\eqref{eq:mobius-dual} gives
+\[
+2^{2q-1}\hatG_F(\beta) = -C^2 \kappa_q s + s^3 - 4 \sum_{i \in \beta} x_i^2 (s - x_i) = s^3 - 4s Q + 4R - \kappa_q C^2 s.
+\]
+Expanding $Q = e_1^2 - 2e_2$ and $R = e_1^3 - 3e_1 e_2 + 3e_3$ yields $s^3 - 4s Q + 4R = e_1^3 - 4e_1 e_2 + 12e_3$.
+\end{proof}
+
+\subsection{Odd-weight masks and exact single-character profile}
+\label{subsec:odd-and-profile}
+
+For self-dual $F$ and odd weight $w = |\beta|$, Theorem~\ref{thm:general-contraction} specializes to $-T_\beta(C I, C I, C I) - T_\beta(O,O,C I) + 2T_\beta(O, C I, O)$. Writing $r_A = c_A/C$ and $\mathcal{O}_\beta$ for the odd subsets of $\beta$, this becomes
+\begin{equation}
+\label{eq:odd-contraction}
+\frac{4^w \hatG_F(\beta)}{2C^3} = -1 - \left(\sum_{A \in \mathcal{O}_\beta} r_A\right)^2 + 2\sum_{A,D \in \mathcal{O}_\beta} (-3)^{|D \setminus A|} r_A r_D.
+\end{equation}
+When $|\beta| = 3$ with $a_i = r_{\{i\}}$ ($i \in \beta$) and $t = r_\beta$,~\eqref{eq:odd-contraction} reduces to
+\[
+\frac{32\hatG_F(\beta)}{C^3} = -1 + \sum_{i \in \beta} a_i^2 - 14\sum_{i < j} a_i a_j + 18 t \sum_{i \in \beta} a_i + t^2.
+\]
+All three signs occur among self-dual functions. For example, $(1+\chi_{\{4\}})/2$ gives $-1/32$ on $\beta=\{1,2,3\}$, $1-x_1$ and $(1+\chi_{123})/2$ give $0$, and $(1+\Maj(z_1,z_2,-z_3))/2$ has $(a_1,a_2,a_3,t) = (1/2,1/2,-1/2,1/2)$ giving $+1/4$ (corresponding to $+128$ on $B_4$ and $+8192$ on $B_6$). Adjoining independent uniform coordinates multiplies the normalized value by $4^{-(w-3)}$, so no general sign obstruction holds on odd weights $w \ge 3$.
+
+\begin{proposition}[Complete single-character profile]
+\label{prop:full-profile}
+Let $F(x) = \frac{1}{2}(1 + \varepsilon\chi_A(x))$ for an odd subset $A \subseteq [n]$ of size $k = |A|$ and $\varepsilon \in \{\pm 1\}$, so $C = 2^{n-1}$. For every mask $\beta \subseteq [n]$ of weight $w = |\beta|$,
+\[
+\hatG_F(\beta) = \frac{2C^3}{4^w}
+\begin{cases}
+0, & w \text{ even},\ A \not\subseteq \beta,\\
+-\varepsilon(3^k + 1), & w \text{ even},\ A \subseteq \beta,\\
+-1, & w \text{ odd},\ A \not\subseteq \beta,\\
+0, & w \text{ odd},\ A \subseteq \beta.
+\end{cases}
+\]
+In particular, if $n$ is even and $F \in \mathcal{I}_n$ ($k = n-1$), then $\hatG_F([n]) = -\varepsilon 2^{n-2}(3^{n-1}+1)$, and the zero set $\{\beta : \hatG_F(\beta) = 0\}$ equals $\{\beta : |\beta|\text{ even},\ \beta \neq [n]\} \cup \{A\}$ of cardinality $2^{n-1}$, while every remaining odd mask satisfies $\hatG_F(\beta) = -2^{3n-2-2|\beta|}$.
+\end{proposition}
+
+\begin{proof}
+Since $c_\varnothing = C$ and $c_A = \varepsilon C$ are the sole nonzero Walsh coefficients of $F$, if $A \not\subseteq \beta$ then~\eqref{eq:general-contraction} retains only $(A',B',D') = (\varnothing,\varnothing,\varnothing)$ when $w$ is odd (giving $-2C^3/4^w$) and vanishes when $w$ is even. If $A \subseteq \beta$, then for even $w$ the linear and cubic terms in~\eqref{eq:mobius-dual} contribute $-\varepsilon(3^k + 2) + \varepsilon = -\varepsilon(3^k+1)$, while for odd $w$,~\eqref{eq:odd-contraction} evaluates to $-1 - 1 + 2 = 0$.
+\end{proof}
+\section{Weight-two rigidity, degree separation, and necessity of self-duality}
+\label{sec:weight2}
+
+Evaluating Theorem~\ref{thm:general-contraction} on two-element masks characterizes both $1$-resilience and the exact boundary beyond self-duality.
+
+\subsection{Exact two-mask theorem and sharp spectral estimate}
+\label{subsec:weight2-alln}
+
+\begin{theorem}[Weight-two characterization and sharp $\ell_2$ bound]
+\label{thm:weight2-all-n}
+Let $F \subseteq B_n$ be arbitrary with $C = |F|$, and fix distinct coordinates $i,j \in [n]$. Set $a = c_{\{i\}}$, $b = c_{\{j\}}$, and $d = c_{\{i,j\}}$. Then
+\begin{equation}
+\label{eq:two-mask-general}
+8\hatG_F(\{i,j\}) = (a+b)\bigl((a-b)^2 - (C-d)(5C-d)\bigr).
+\end{equation}
+Consequently $\hatG_F(\{i,j\}) = 0$ holds if and only if $X_i = X_j$ everywhere on $F$ or $c_{\{i\}} + c_{\{j\}} = 0$. For $n \ge 3$ and self-dual $F$ ($C = 2^{n-1}$),
+\[
+\hatG_F(\beta) = 0 \quad (\forall |\beta|=2)
+\iff c_{\{i\}} = 0 \quad (\forall i \in [n]),
+\]
+and writing $b_i = c_{\{i\}}/C$,
+\begin{equation}
+\label{eq:weight2-l2-bound}
+\sum_{1 \le i < j \le n} \left(\frac{\hatG_F(\{i,j\})}{C^3}\right)^2
+\ge \frac{1}{4}\left((n-2)\sum_{i=1}^n b_i^2 + \left(\sum_{i=1}^n b_i\right)^2\right),
+\end{equation}
+with equality attained on dictators $F(x) = x_k$ and $F(x) = 1 - x_k$.
+\end{theorem}
+
+\begin{proof}
+Substituting $w=2$ and the subsets of $\{i,j\}$ into~\eqref{eq:general-contraction} directly yields~\eqref{eq:two-mask-general}. Summing $1 - (-1)^{X_i \oplus X_j} \pm ((-1)^{X_i} - (-1)^{X_j}) \ge 0$ over $x \in F$ gives $C - d = 2|\{x \in F : x_i \neq x_j\}| \ge |a-b| \ge 0$. Hence $(a-b)^2 - (C-d)(5C-d) \le -4C(C-d) \le 0$, with equality to zero only when $C = d$ ($X_i = X_j$ on $F$). Thus $\hatG_F(\{i,j\}) = 0$ holds precisely when $C = d$ or $a + b = 0$.
+
+Now assume $n \ge 3$ and $F$ is self-dual, so $d = 0$ and $C = 2^{n-1}$. The two-coordinate projection inequality gives $|b_i| + |b_j| \le 1$, so $(b_i - b_j)^2 \le 1$. Equation~\eqref{eq:two-mask-general} becomes
+\[
+\frac{\hatG_F(\{i,j\})}{C^3} = \frac{b_i + b_j}{8}\bigl((b_i - b_j)^2 - 5\bigr).
+\]
+If all two-masks vanish, then $b_i + b_j = 0$ for every pair $\{i,j\}$, and for any three distinct indices $i,j,k$ we obtain $2b_i = (b_i+b_j)+(b_i+b_k)-(b_j+b_k) = 0$. Conversely, $c_1 = 0$ forces all two-masks to vanish. Furthermore, $5 - (b_i - b_j)^2 \ge 4$ implies
+\[
+\sum_{i < j} \left(\frac{\hatG_F(\{i,j\})}{C^3}\right)^2
+\ge \frac{16}{64} \sum_{i < j} (b_i + b_j)^2
+= \frac{1}{4}\left((n-2)\sum_{i=1}^n b_i^2 + \left(\sum_{i=1}^n b_i\right)^2\right).
+\]
+On a dictator $F(x) = x_k$, $|b_k| = 1$ and $b_i = 0$ for $i \neq k$, making $(b_i - b_j)^2 = 1$ on all $n-1$ pairs involving $k$ and $b_i+b_j = 0$ elsewhere, giving equality $(n-1)/4$.
+\end{proof}
+
+As an immediate consequence, on $B_4$ every balanced subset ($|F|=8$) induces at least three distinct coordinate functions (two distinct coordinate functions admit at most four points), so among balanced $F \subseteq B_4$, weight-two vanishing holds if and only if $c_{\{i\}} = 0$ for all $1 \le i \le 4$.
+
+\subsection{Equal-degree separation in every even dimension}
+\label{subsec:degree-separation}
+
+Walsh degree alone fails to determine highest-layer meet--join vanishing in any even dimension $n \ge 4$, even under $(n-4)$-resilience.
+
+\begin{theorem}[Equal-degree separation]
+\label{thm:degree-separation}
+For every even $n \ge 4$, there exist two self-dual, $(n-4)$-resilient Boolean functions $F_{+,n}, F_{-,n} : B_n \to \{0,1\}$, both of Walsh degree $n-1$, such that $\hatG_{F_{+,n}}(\beta) = 0$ for all $|\beta| = n-2$ while $\hatG_{F_{-,n}}(\beta_0) = -2^{n-1}(4\cdot 3^{n-3}+7) < 0$ for a subset $\beta_0$ of size $n-2$. Furthermore, the degree-one function $F_{\mathrm{lin}}(x) = 1 - x_1$ satisfies $\hatG_{F_{\mathrm{lin}}}(\beta) = -2^{n+4}$ for every $(n-2)$-mask $\beta$ containing $1$.
+\end{theorem}
+
+\begin{proof}
+Fix a subset $T \subseteq [n]$ of size $n-4$, and label the four remaining coordinates $a,b,c,d$. Put $A = T \cup \{a\}$, $B = T \cup \{b\}$, $C' = T \cup \{c\}$, and $D = A \triangle B \triangle C' = T \cup \{a,b,c\}$ of weight $n-1$. Set
+\[
+F_{+,n} = \frac{1 + \chi_D}{2},
+\qquad
+F_{-,n} = \frac{1 + \Maj(\chi_A,\chi_B,\chi_{C'})}{2}.
+\]
+Expanding $\Maj(u,v,w) = \frac{1}{2}(u+v+w-uvw)$ shows that $F_{-,n}$ has exact nonconstant Walsh spectrum $c_A = c_B = c_{C'} = C/2$ and $c_D = -C/2$ ($C = 2^{n-1}$). Both functions are self-dual, $(n-4)$-resilient, and have Walsh degree $n-1$. By Proposition~\ref{prop:full-profile}, $F_{+,n}$ vanishes on every mask of size $n-2$. For $\beta_0 = T \cup \{a,d\}$ of size $q = n-2$, only $A$ lies inside $\beta_0$, so~\eqref{eq:highest-poly} yields
+\[
+\hatG_{F_{-,n}}(\beta_0) = 2^{1-2q} C^3 \left(\frac{1}{8} - \frac{3^{q-1}+2}{2}\right) = -2^{n-1}(4\cdot 3^{n-3}+7) < 0.
+\]
+Finally, Proposition~\ref{prop:full-profile} at $k=1$, $w=n-2$ gives $\hatG_{1-x_1}(\beta) = -2^{n+4} \neq 0$ whenever $1 \in \beta$, so bounded Walsh degree cannot force vanishing in any even dimension $n \ge 4$.
+\end{proof}
+
+\subsection{Necessity of self-duality and mixed counterexamples}
+\label{subsec:necessity-self-duality}
+
+Removing self-duality substantially enlarges the even-layer zero locus. By Theorem~\ref{thm:general-contraction}, any $\sigma$-symmetric function $F(\sigma x) = F(x)$ (such as $\frac{1}{2}(1+\chi_{\{1,2\}})$) satisfies $\hatG_F(\beta) = (-1)^{|\beta|+1}\hatG_F(\beta)$ and thus vanishes on every even mask $|\beta|$. Moreover, non-symmetric, non-self-dual balanced sets also annihilate all proper even masks in every even dimension $n \ge 4$, even when the entire $(n-2)$-nd Walsh layer vanishes.
+
+\begin{theorem}[Mixed counterexamples]
+\label{thm:mixed-counterexamples}
+Let $n \ge 4$ be even, let $k \in \{2,4,\ldots,n-2\}$ be even, and choose $J \subseteq [n]\setminus\{1,2\}$ of cardinality $|J| = n - k - 1$. In sign variables, define
+\[
+g_\pm(z) = \frac{z_1 \pm z_2}{2} + \frac{z_1 \mp z_2}{2}\,z_J,
+\qquad
+F_\pm = \frac{1 + z_{[n]} g_\pm(z)}{2}.
+\]
+Both $F_+$ and $F_-$ are balanced Boolean sets that are invariant under neither $\sigma$-asymmetry nor $\sigma$-symmetry. The nonconstant Walsh spectrum of $F_+$ consists of two weight-$(n-1)$ coefficients equal to $+2^{n-2}$ and two weight-$k$ coefficients equal to $\pm 2^{n-2}$, whereas $F_-$ has two weight-$(n-1)$ coefficients equal to $\pm 2^{n-2}$ and two weight-$k$ coefficients equal to $+2^{n-2}$. Every proper even mask $\beta$ ($|\beta| < n$ even) satisfies $\hatG_{F_\pm}(\beta) = 0$. On the full mask, $\hatG_{F_-}([n]) = 0$ while $\hatG_{F_+}([n]) = -2^{n-2}(3^{n-1} + 4 - 3^{n-k-1})$.
+\end{theorem}
+
+\begin{proof}
+Whenever $z_1 = \pm z_2$, the first summand of $g_\pm$ equals $z_1$ and the second vanishes, while whenever $z_1 = \mp z_2$ the second summand equals $z_1 z_J$. Thus $g_\pm(z) \in \{\pm 1\}$ everywhere. Since $|J| = n - k - 1$ is odd, multiplying by $z_{[n]}$ yields two odd coefficients of weight $n-1$ (on supports $[n]\setminus\{1\}$ and $[n]\setminus\{2\}$, equal to $(+2^{n-2}, +2^{n-2})$ for $F_+$ and $(+2^{n-2}, -2^{n-2})$ for $F_-$) and two even coefficients of weight $k$ (on supports $[n]\setminus(\{1\}\cup J)$ and $[n]\setminus(\{2\}\cup J)$, equal to $(+2^{n-2}, -2^{n-2})$ for $F_+$ and $(+2^{n-2}, +2^{n-2})$ for $F_-$). Because both odd and even nonconstant Walsh layers are nonempty, $F_\pm$ exhibits neither $\sigma$-symmetry nor self-duality.
+
+Every proper even mask $\beta \subseteq [n]$ has $|\beta| \le n-2 < n-1$, so neither weight-$(n-1)$ support is contained in $\beta$. Hence $c_A = 0$ for every odd $A \subseteq \beta$. In Theorem~\ref{thm:general-contraction} at even weight $w$, every surviving summand contains at least one odd factor $O$, forcing $\hatG_{F_\pm}(\beta) = 0$. Transposing coordinates $1$ and $2$ maps $F_-$ to $\sigma F_-$, leaving $\hatG_{F_-}([n]) = 0$ by Theorem~\ref{thm:general-contraction} and permutation invariance of $[n]$. For $F_+$, all four frequencies lie inside $[n]$ with the two weight-$k$ coefficients summing to zero, and direct contraction yields $-2^{n-2}(3^{n-1}+4-3^{n-k-1})$.
+\end{proof}
+
+As a balanced finite benchmark, Proposition~\ref{prop:full-profile} and Theorem~\ref{thm:weight2-all-n} characterize all balanced subsets $F \subseteq B_4$ ($|F| = 8$) with $D_4(F) = 0$. Writing $g = \chi_{[4]}(2F-1)$, condition $c_1 = 0$ forces the odd part $g_o = \sum_{i=1}^4 b_i z_i$ to be linear with $g_o(z) = \frac{1}{2}(g(z) - g(-z)) \in \{0, \pm 1\}$. Thus $g_o$ equals $0$ ($\binom{8}{4} = 70$ $\sigma$-symmetric sets), $\pm z_i$ ($8$ self-dual indicators), or $\frac{1}{2}(\pm z_i \pm z_j)$ ($4\binom{4}{2}\binom{4}{2} = 144$ mixed sets), totaling $222$ solutions among the $12{,}870$ balanced subsets of $B_4$.
+\section{All-dimensional multi-layer parity rigidity}
+\label{sec:multilayer}
+
+We now prove Theorem~\ref{thm:all-dim-rigidity} analytically in every dimension $n \ge 3$ using inclusion-operator norms and the M\"obius-dual contraction~\eqref{eq:mobius-dual}. Throughout this section, $F : B_n \to \{0,1\}$ is self-dual, so $C = 2^{n-1}$ and $L_F(z) = \sum_{|A|\text{ odd}} c_A z_A \in \{\pm C\}$ with $\sum_{|A|\text{ odd}} c_A^2 = C^2$. Write $c_k = (c_A)_{|A|=k}$ for the $k$-th Walsh layer vector.
+
+\subsection{Inclusion operators and affine harmonic exclusion}
+\label{subsec:inclusion-harmonic}
+
+For $0 \le k \le n$, let $U_k : \R^{\binom{[n]}{k}} \to \R^{\binom{[n]}{k+1}}$ and $D_k : \R^{\binom{[n]}{k}} \to \R^{\binom{[n]}{k-1}}$ denote the unnormalized incidence operators
+\[
+(U_k v)(T) = \sum_{\substack{A \subseteq T \\ |A|=k}} v_A,
+\qquad
+(D_k w)(R) = \sum_{\substack{B \supseteq R \\ |B|=k}} w_B.
+\]
+Here $D_k$ is the adjoint of $U_{k-1}$, with the endpoint zero-space conventions $\R^{\binom{[n]}{-1}} = \R^{\binom{[n]}{n+1}} = \{0\}$ (so $U_{-1} = D_{n+1} = 0$). Counting the diagonal occurrences of a $k$-subset $A$ and the off-diagonal exchanges $A \triangle \{i,j\}$ in both composites yields Gottlieb's commutator identity~\cite{Gottlieb66,Filmus16basis}
+\begin{equation}
+\label{eq:commutator}
+D_{k+1}U_k - U_{k-1}D_k = (n - 2k)I,
+\end{equation}
+and taking inner products with $v$ gives
+\begin{equation}
+\label{eq:uk-norm}
+\|U_k v\|_2^2 = (n - 2k)\|v\|_2^2 + \|D_k v\|_2^2 \ge (n - 2k)\|v\|_2^2.
+\end{equation}
+In particular, $U_k$ is injective whenever $2k < n$.
+
+Next suppose $r_d(z) = \sum_{|A|=d} a_A^{(d)} z_A$ is a homogeneous Walsh polynomial satisfying $D_d a^{(d)} = 0$ (the harmonic subspace annihilated by the down operator~\cite{Filmus16basis}). A preliminary low-sphere lemma handles both parities of $n$ simultaneously.
+
+\begin{lemma}[Harmonic vanishing on the radius-one ball]
+\label{lem:low-sphere}
+Let $d \ge 2$ and let $r_d(z) = \sum_{|A|=d} a_A^{(d)} z_A$ satisfy $D_d a^{(d)} = 0$. Denote by $\mathbf{1}$ the all-$+1$ vector in $\{\pm 1\}^n$ and by $z^{\{i\}}$ the point obtained from $\mathbf{1}$ by flipping coordinate $i$ to $-1$. Then
+\[
+r_d(\mathbf{1}) = 0
+\qquad\text{and}\qquad
+r_d(z^{\{i\}}) = 0 \quad (\forall i \in [n]).
+\]
+\end{lemma}
+
+\begin{proof}
+Because every $d$-subset contains $\binom{d}{d-1} = d$ subsets of size $d-1$,
+\[
+d\,r_d(\mathbf{1}) = \sum_{|R|=d-1} (D_d a^{(d)})(R) = 0.
+\]
+For fixed $i \in [n]$, writing $r_d(z^{\{i\}}) = \sum_{A \not\ni i} a_A^{(d)} - \sum_{A \ni i} a_A^{(d)}$ gives
+\[
+\frac{r_d(\mathbf{1}) - r_d(z^{\{i\}})}{2}
+= \sum_{A \ni i} a_A^{(d)}
+= \frac{1}{d-1} \sum_{\substack{|R|=d-1 \\ i \in R}} (D_d a^{(d)})(R)
+= 0,
+\]
+since each $d$-set containing $i$ has $d-1$ subsets of size $d-1$ containing $i$. Thus $r_d(z^{\{i\}}) = r_d(\mathbf{1}) = 0$.
+\end{proof}
+
+\begin{lemma}[Affine harmonic residual exclusion]
+\label{lem:affine-harmonic}
+Let $Q(z) = b_0 + \sum_{i=1}^n b_i z_i + \sum_{d \ge 2} r_d(z)$ take values in $\{\pm C\}$ everywhere on $\{\pm 1\}^n$, where each $r_d$ satisfies $D_d a^{(d)} = 0$. Then all residuals $r_d$ ($d \ge 2$) vanish identically, and $Q(z) = \varepsilon C$ or $Q(z) = \varepsilon C z_j$ for some $\varepsilon \in \{\pm 1\}$ and $j \in [n]$.
+\end{lemma}
+
+\begin{proof}
+Write $Q(\mathbf{1}) = \eta C$ with $\eta \in \{\pm 1\}$. By Lemma~\ref{lem:low-sphere}, $b_0 + \sum_i b_i = \eta C$ and $Q(z^{\{i\}}) = \eta C - 2b_i \in \{\pm C\}$, so each $b_i \in \{0, \eta C\}$. Let $m$ count the nonzero coefficients $b_i$. Then $b_0 = (1-m)\eta C$, and Parseval's identity gives
+\[
+C^2 = \mathbb{E}[Q^2] = \bigl((1-m)^2 + m\bigr)C^2 + \sum_{d \ge 2} \|r_d\|_2^2.
+\]
+Hence $m(m-1) \le 0$, forcing $m \in \{0,1\}$. In either case $(1-m)^2 + m = 1$, leaving zero squared norm for every residual $r_d$.
+\end{proof}
+
+\subsection{Lower-half norm absorption and upper-half fiber divisibility}
+\label{subsec:ladder-halves}
+
+\begin{lemma}[Lower-half norm absorption]
+\label{lem:lower-half}
+Let $q \ge 4$ be even and $n \ge 2q - 1$. Suppose $F : B_n \to \{0,1\}$ is self-dual, $c_j = 0$ for every odd $j < q-1$, and $\hatG_F(\beta) = 0$ for every mask $\beta$ of cardinality $q$. Then $c_{q-1} = 0$.
+\end{lemma}
+
+\begin{proof}
+Fix a $q$-mask $\beta$ and put $x_i = c_{\beta \setminus \{i\}}$ for $i \in \beta$, $s = D_\beta = \sum_{i \in \beta} x_i$, and $Q_\beta = \sum_{i \in \beta} x_i^2$. By Corollary~\ref{cor:highest-poly}, vanishing of $\hatG_F(\beta)$ gives
+\[
+s(\kappa_q C^2 - s^2) = 4\sum_{i \in \beta} x_i^2 (x_i - s),
+\]
+where $\kappa_q = 3^{q-1} + 2$. Because $s - x_i = E_{\beta,\beta\setminus\{i\}}$, the uniform conditional expectation bounds~\eqref{eq:dr-ebr-bounds} yield $|s| \le C$ and $|s - x_i| \le C$. Dividing by $(\kappa_q - 1) C^2$ gives
+\[
+|s| \le \frac{4}{\kappa_q - 1} \frac{Q_\beta}{C} \le \frac{4}{\kappa_q - 1} \sqrt{Q_\beta},
+\]
+since $Q_\beta \le \sum_{|A|=q-1} c_A^2 \le C^2$. Squaring and summing over all $\binom{n}{q}$ masks $\beta$ of size $q$ counts each $(q-1)$-set $A$ exactly $n - q + 1$ times, so
+\[
+\|U_{q-1} c_{q-1}\|_2^2 \le \frac{16(n - q + 1)}{(\kappa_q - 1)^2} \|c_{q-1}\|_2^2.
+\]
+On the other hand,~\eqref{eq:uk-norm} gives $\|U_{q-1}c_{q-1}\|_2^2 \ge (n - 2q + 2)\|c_{q-1}\|_2^2$. Since $n \ge 2q - 1$, one has $\frac{n - q + 1}{n - 2q + 2} \le q$. For every $q \ge 4$, $16q < (3^{q-1} + 1)^2 = (\kappa_q - 1)^2$ ($64 < 784$ at $q=4$, and the right side grows faster thereafter). Thus $\|c_{q-1}\|_2^2 = 0$.
+\end{proof}
+
+\begin{lemma}[Upper-half mixed-cubic induction]
+\label{lem:upper-half}
+Let $q \ge 2$ be even with $q \le n-1$, and set $k_0 = \lceil n/2 \rceil$. Suppose $F : B_n \to \{0,1\}$ is self-dual, $c_j = 0$ for all odd $j < k_0$, $U_j c_j = 0$ for all odd $k_0 \le j < q - 1$, and $q - 1 \ge k_0$. If $\hatG_F(\beta) = 0$ for every $q$-mask $\beta$, then $U_{q-1}c_{q-1} = 0$.
+\end{lemma}
+
+\begin{proof}
+Whenever $U_j c_j = 0$ and $|T| \ge j + 1$, summing $U_j c_j$ over all $(j+1)$-subsets of $T$ counts each $j$-subset $|T|-j$ times, forcing $\sum_{A \subseteq T,\, |A|=j} c_A = 0$. Fix a $q$-mask $\beta$. Every odd layer $j \le q - 3$ vanishes in $D_\beta$, leaving $D_\beta = \sum_{A \subseteq \beta,\, |A|=q-1} c_A =: s$, while for every proper $R \subsetneq \beta$,
+\[
+D_R =
+\begin{cases}
+c_R, & |R|\text{ odd and } |R| \ge k_0,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+Similarly, the linear sum in~\eqref{eq:mobius-dual} retains only $s$. Because $E_{\beta,\beta} = D_\beta = s$ and $\hatG_F(\beta) = 0$,~\eqref{eq:mobius-dual} becomes
+\[
+s(\kappa_q C^2 - s^2) = \sum_{\substack{R \subsetneq \beta \\ |R|\text{ odd},\ |R| \ge k_0}} (-1)^{|R|} 4^{q-|R|} c_R^2 E_{\beta,R}.
+\]
+Applying $|s| \le C$, $|E_{\beta,R}| \le C$, and $\sum_R c_R^2 \le C^2$ gives
+\[
+(\kappa_q - 1) C^2 |s| \le 4^{q - k_0} C^3 \implies (\kappa_q - 1)|s| \le 4^{q - k_0} C.
+\]
+On the other hand, the fiber multiplicity of $F$ over $\mathbf{0} \in B_\beta$ equals $w_\beta(\mathbf{0}) = 2^{-q}(C + s) \in \Z$. Since $q \le n-1$, $2^q$ divides $C = 2^{n-1}$, forcing $s \in 2^q \Z$. If $s \neq 0$, then $|s| \ge 2^q$, so
+\[
+\kappa_q - 1 \le 4^{q-k_0} 2^{n-1-q} = 2^{n+q-1-2k_0} \le 2^{q-1}
+\]
+since $2k_0 \ge n$. This contradicts $\kappa_q - 1 = 3^{q-1} + 1 > 2^{q-1}$ for all $q \ge 2$. Therefore $s = (U_{q-1}c_{q-1})(\beta) = 0$ for every $q$-mask $\beta$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:all-dim-rigidity}}
+\label{subsec:proof-all-dim}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-dim-rigidity}]
+Assume (1), or the truncated hypothesis starting at an even weight $q_0 \in \{2,\ldots,q\}$ where $c_j = 0$ for all odd $j < q_0 - 1$. At $q_0 = 2$, Theorem~\ref{thm:weight2-all-n} gives $c_1 = 0$. Inductively over even weights $q' = \max(4, q_0), \max(4, q_0) + 2, \ldots, q$, while $q' - 1 < n/2$ we have $n \ge 2q' - 1$, so Lemma~\ref{lem:lower-half} yields $c_{q'-1} = 0$. Once $q' - 1 \ge \lceil n/2 \rceil$, Lemma~\ref{lem:upper-half} applies inductively and proves $U_j c_j = 0$ for every remaining odd $j < d_*$.
+
+Now multiply $L_F$ by $\chi_{[n]}$. Each odd layer $H_j(z)$ ($j < d_*$) transforms into a homogeneous polynomial $r_{n-j}(z) = \sum_{|A|=n-j} a_A^{(n-j)} z_A$ of degree $d = n-j \ge 2$, with $a_A^{(n-j)} = c_{[n]\setminus A}$ satisfying
+\[
+(D_{n-j} a^{(n-j)})(R) = (U_j c_j)([n] \setminus R) = 0
+\]
+for every $|R| = n - j - 1$. When $n$ is even, $d_* = n-1$ transforms to a linear form, while when $n$ is odd, $d_* = n$ transforms to the constant $c_{[n]}$. Hence $\chi_{[n]} L_F$ is an affine form plus harmonic residuals of degree at least $2$, taking values strictly in $\{\pm C\}$. Lemma~\ref{lem:affine-harmonic} eliminates all residuals and forces $\chi_{[n]} L_F = \varepsilon C$ (impossible when $n$ is even since $L_F$ has only odd characters) or $\chi_{[n]} L_F = \varepsilon C z_i$ (impossible when $n$ is odd since $L_F$ has only odd characters). Thus $F \in \mathcal{I}_n$, proving (1) $\implies$ (3) and the truncated assertion. Implications (3) $\implies$ (2) $\implies$ (1) follow immediately from Walsh support and Proposition~\ref{prop:full-profile}.
+\end{proof}
+\section{Single-rung highest-layer rigidity and sharp resilient gaps}
+\label{sec:highest-rung}
+
+Put $q = 2\lfloor (n-1)/2 \rfloor$ and $r = n - q \in \{1,2\}$, so $C = 2^{n-1} = 2^{q+r-1}$, and normalize Walsh coefficients by $b_S = c_S / C$. We prove Theorem~\ref{thm:highest-rung-gaps} in both the self-dual and arbitrary-balanced regimes.
+
+\subsection{Unified realizable-projection absorption}
+\label{subsec:realizable-simplex}
+
+Assume $F : B_n \to \{0,1\}$ is self-dual and $\max(0, q-3)$-resilient. Fix a $q$-mask $\beta \subseteq [n]$ and put $u_i = b_{\beta \setminus \{i\}}$ for $i \in \beta$, $s = \sum_{i \in \beta} u_i$, $Q = \sum_{i \in \beta} u_i^2$, and $R = \sum_{i \in \beta} u_i^3$. Rescaling Corollary~\ref{cor:highest-poly} by $C^{-3}$ and putting $K = 3^{q-1}$ defines the normalized imbalance
+\begin{equation}
+\label{eq:tbeta-norm}
+T_\beta := \frac{2^{2q-1}\hatG_F(\beta)}{C^3} = -(K+2)s + s^3 - 4sQ + 4R.
+\end{equation}
+Realizability of $F$ constrains the vector $u = (u_i)_{i \in \beta}$ more tightly than an arbitrary integer box.
+
+\begin{lemma}[Realizable projection bound]
+\label{lem:realizable-simplex}
+Under the assumptions above,
+\[
+\sum_{i \in \beta} |u_i| \le 1,
+\qquad
+u_i \in 2^{-r}\Z \quad (\forall i \in \beta),
+\qquad
+s \in 2^{1-r}\Z.
+\]
+Consequently,
+\begin{equation}
+\label{eq:tbeta-lower}
+|T_\beta| \ge (K+1)|s|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $f = 2F - 1 \in \{\pm 1\}$. Because $F$ is self-dual and all odd Walsh layers below $q-1$ vanish, conditioning $f$ on the restricted vector $z|_\beta \in \{\pm 1\}^\beta$ leaves only frequencies $B \subseteq \beta$ of weight $q-1$ (since $q \ge n-2$ implies $|\beta| - 1 = q-1$ and $|\beta| = q$ is even). Using $\chi_{\beta \setminus \{i\}}(z) = z_\beta z_i$ gives
+\[
+\mathbb{E}[f \mid z|_\beta] = z_\beta \sum_{i \in \beta} u_i z_i.
+\]
+Each fiber over $z|_\beta$ has $2^r$ points, and self-duality enforces $w_\beta(z|_\beta) + w_\beta(-z|_\beta) = 2^r$, so $\mathbb{E}[f \mid z|_\beta] = 2^{1-r}(w_\beta(z|_\beta) - 2^{r-1}) \in 2^{1-r}\Z \cap [-1,1]$. Setting $z|_\beta = \mathbf{1}_\beta$ yields $s \in 2^{1-r}\Z$ since $|\beta|$ is even. Comparing $\mathbf{1}_\beta$ with the vector $\mathbf{1}_\beta^{\{i\}}$ obtained by flipping coordinate $i \in \beta$ gives $\mathbb{E}[f \mid \mathbf{1}_\beta] + \mathbb{E}[f \mid \mathbf{1}_\beta^{\{i\}}] = 2u_i \in 2^{1-r}\Z$, hence $u_i \in 2^{-r}\Z$. Choosing $z_i = \operatorname{sgn}(u_i)$ for $i \in \beta$ (and $+1$ if $u_i = 0$) gives $\sum_i |u_i| = |\mathbb{E}[f \mid z|_\beta]| \le 1$.
+
+For~\eqref{eq:tbeta-lower} at $q=2$ ($n \in \{3,4\}$),~\eqref{eq:two-mask-general} gives $|T_\beta| = |s|\bigl(5 - (u_1 - u_2)^2\bigr) \ge 4|s| = (K+1)|s|$. For $q \ge 4$, assume $s > 0$ by sign symmetry (if $s = 0$ there is nothing to prove). When every $u_i \le s$, each coordinate satisfies $u_i^3 \le s u_i^2$, so $R \le sQ$ and
+\[
+-T_\beta = (K+2)s - s^3 + 4(sQ - R) \ge (K+2-s^2)s \ge (K+1)s
+\]
+because $s \le \sum |u_i| \le 1$. Suppose now that some coordinate satisfies $u_1 > s$. For $r=1$, $s \in \Z$ forces $s \ge 1$ and $u_1 > 1$, contradicting $\sum |u_i| \le 1$. For $r=2$, $u_1 - s = -\sum_{i \neq 1} u_i \le \sum_{i \neq 1} |u_i| \le 1 - u_1$ implies $2u_1 \le 1 + s$, which forces $s = 1/2$, $u_1 = 3/4$, and $\sum_{i \neq 1} u_i = -1/4$. Since $\sum_{i \neq 1} |u_i| \le 1/4$, the remaining entries have a single $-1/4$ and all others $0$. On $(3/4, -1/4, 0, \ldots, 0)$, direct evaluation gives $s^3 - 4sQ + 4R = 1/8 - 2(5/8) + 4(26/64) = 1/2 = s$, leaving $T_\beta = -(K+1)s$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highest-rung-gaps}\textup{(a)}, first statement]
+When $D_n(F) = 0$, Lemma~\ref{lem:realizable-simplex} forces $s = 0$ on every $q$-mask $\beta$, so $U_{q-1} c_{q-1} = 0$. Setting $a_A = c_{[n] \setminus A}$ for $|A| = r + 1 \in \{2,3\}$ gives $(D_{r+1} a)(R) = (U_{q-1}c_{q-1})([n]\setminus R) = 0$ for all $|R| = r$. Thus $\chi_{[n]} L_F$ equals a linear form plus a harmonic degree-$3$ residual when $n$ is even ($r=2$), or $c_{[n]}$ plus a harmonic degree-$2$ residual when $n$ is odd ($r=1$). Applying Lemma~\ref{lem:affine-harmonic} yields $F \in \mathcal{I}_n$. The converse follows from Proposition~\ref{prop:full-profile}.
+\end{proof}
+
+\subsection{Sharp self-dual resilient gap}
+\label{subsec:self-dual-gap}
+
+In every even dimension $n = q + 2 \ge 6$, twisting an $(n-4)$-resilient self-dual function $F$ by full parity produces the sign-valued odd cubic polynomial
+\begin{equation}
+\label{eq:twist-odd-cubic}
+h(z) = \chi_{[n]}(2F - 1) = \sum_{i=1}^n b_i z_i + \sum_{|A|=3} a_A z_A,
+\end{equation}
+where $b_i = c_{[n]\setminus\{i\}} / C$ and $a_A = c_{[n]\setminus A} / C$. For each pair $R = \{i,j\}$ and $\beta = [n]\setminus R$, put $u_k = a_{\{i,j,k\}}$ ($k \notin R$), $s = \sum_{k \notin R} u_k$, and $\mathcal{C}(u) = s^3 - 4s\sum u_k^2 + 4\sum u_k^3$. By~\eqref{eq:highest-poly}, writing $\kappa_q = 3^{q-1} + 2$ and $M = 2^q = C/2$,
+\begin{equation}
+\label{eq:omega-16m}
+\hatG_F(\beta) = 16 M\bigl(\mathcal{C}(u) - \kappa_q s\bigr).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highest-rung-gaps}\textup{(a)}, spectral gap and distance inequality]
+By Lemma~\ref{lem:realizable-simplex}, $a_A \in \frac{1}{4}\Z$, $\|u\|_1 \le 1$, and $s \in \frac{1}{2}\Z$ for every pair $R$. Expanding $\mathcal{C}(u)$ shows $|\mathcal{C}(u)| \le \|u\|_1^3 \le 1$. Put $\Delta_n = 16M(\frac{\kappa_q}{2} - \frac{1}{8}) = M(8\cdot 3^{q-1} + 14)$, and suppose $D_n(F) < \Delta_n$. If $|s| = 1$, then $|\kappa_q s - \mathcal{C}(u)| \ge \kappa_q - 1 > \kappa_q/2 - 1/8$, impossible. Hence every nonzero $s$ satisfies $|s| = 1/2$.
+
+Assume $s = 1/2$ after negating $u$ if necessary. The integer vector $v = 4u$ satisfies $\sum v_k = 2$ and $\|v\|_1 \le 4$. Omitting zeros and permutations leaves five integer tuples for $v$, namely $(2)$ with $64\mathcal{C}(u) = 8$, $(1,1)$ with $64\mathcal{C}(u) = 0$, $(3,-1)$ with $64\mathcal{C}(u) = 32$, $(2,1,-1)$ with $64\mathcal{C}(u) = -8$, and $(1,1,1,-1)$ with $64\mathcal{C}(u) = -16$.
+Only $v = (3,-1)$ makes $|\kappa_q/2 - \mathcal{C}(u)| < \kappa_q/2 - 1/8$.
+
+Suppose some active pair $R$ yields $(3,-1)$, so $R$ lies in a triple $T$ with $|a_T| = 3/4$. Since $(3/4)^2 + (3/4)^2 > 1 = \mathbb{E}[h^2]$, Parseval implies that $T$ is unique. Normalize globally so $a_T = 3/4$. Every pair inside $T$ is contained in $T$ and a compensating $-1/4$ triple (as $\|u\|_1 \le 1$), while every pair outside $T$ has sum $0$. Thus $(D_3 a)(R) = 1/2$ on the three pairs of $T$ and $0$ elsewhere. For each $i \in T$, $2\sum_{A \ni i} a_A = \sum_{j \neq i}(D_3 a)_{\{i,j\}} = 1$. Since $h$ is sign-valued and odd, $\frac{1}{2}(h(\mathbf{1}) - h(z^{\{i\}})) = b_i + \sum_{A \ni i} a_A \in \{0,\pm 1\}$, forcing $|b_i| \ge 1/2$ for all three indices $i \in T$. Parseval then gives
+\[
+1 = \mathbb{E}[h^2] \ge a_T^2 + \sum_{i \in T} b_i^2 \ge \frac{9}{16} + \frac{3}{4} = \frac{21}{16} > 1,
+\]
+a contradiction. Therefore $D_3 a = 0$ identically, and Lemma~\ref{lem:affine-harmonic} forces $F \in \mathcal{I}_n$.
+
+For sharpness, take $h = \Maj(z_1,z_2,z_3)$ and $F = \frac{1}{2}(1 + \chi_{[n]} h)$, whose only cubic coefficient is $-1/2$ on $\{1,2,3\}$. Every active pair sees a single nonzero entry $u_k = -1/2$, attaining $|\hatG_F(\beta)| = 16M(\kappa_q/2 - 1/8) = \Delta_n$. Finally, for balanced $F$, $\min_{I \in \mathcal{I}_n} \mathbb{E}[(F-I)^2] = \frac{1}{2}(1 - \max_{|A|=n-1} |c_A|/C) \le 1/2$. Whenever $D_n(F) < \Delta_n$, the distance is $0$, while whenever $D_n(F) \ge \Delta_n$, $D_n(F)/(2\Delta_n) \ge 1/2 \ge d(F,\mathcal{I}_n)$. The distance bound $1/2$ at $D_n(F) = \Delta_n$ is attained on $n \ge 6$ by $h = \Maj(z_{\{1,2,3\}}, z_{\{1,4,5\}}, z_{\{2,4,6\}})$, whose four cubic supports $\{1,2,3\},\{1,4,5\},\{2,4,6\},\{3,5,6\}$ carry coefficients $(1/2,1/2,1/2,-1/2)$ with no shared pairs and zero linear part.
+\end{proof}
+
+Unnormalized, $\Delta_n = 2^{n-2}(8\cdot 3^{n-3} + 14) = \Theta(6^n)$, while normalizing by $|F|^3 = 2^{3n-3}$ gives $\Delta_n / |F|^3 = (3^{q-1} + 7/4)/4^q = \Theta((3/4)^n)$. In dimensions $n = 6,8,10,12$, $\Delta_n$ equals $3{,}680$, $125{,}312$, $4{,}482{,}560$, and $161{,}257{,}472$.
+
+\subsection{Sharp balanced resilient rigidity without self-duality}
+\label{subsec:balanced-resilient-gap}
+
+Removing self-duality introduces quadratic even terms in the twisted polynomial $h$, yet an exact Parseval-graph argument retains sharp rigidity with threshold $\Delta_n^{\mathrm{bal}} = M(4\cdot 3^{q-1}+2) = 16M(\kappa_q/4 - 3/8)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:highest-rung-gaps}\textup{(b)}]
+For balanced $(n-4)$-resilient $F$, write $h(z) = \chi_{[n]}(2F-1) = b_\varnothing + \sum_i b_i z_i + \sum_{i < j} e_{ij} z_i z_j + \sum_{|A|=3} a_A z_A$. For $R = \{i,j\}$ and $\beta = [n]\setminus R$, put $e = e_{ij}$ and $u_k = a_{\{i,j,k\}}$ ($k \notin R$), with $s = \sum_k u_k$. Substituting into Theorem~\ref{thm:general-contraction} (where $c_\beta / C = e$ enters $T_\beta(E,E,O)$ and $T_\beta(O,E,E)$) gives
+\begin{equation}
+\label{eq:bal-local-poly}
+\hatG_F(\beta) = 16M\bigl(\mathcal{C}(u) - (\kappa_q - 6e + e^2)s\bigr).
+\end{equation}
+Notice that the second discrete derivative of $h$ along $\{i,j\}$ is $e + \sum_k u_k z_k \in \{0, \pm 1/2, \pm 1\}$, forcing $|e| + \|u\|_1 \le 1$, $e + s \in \frac{1}{2}\Z$, and $e, u_k \in \frac{1}{4}\Z$.
+
+Assume $D_n(F) < \Delta_n^{\mathrm{bal}} = 16M(\kappa_q/4 - 3/8)$. If $|s| \ge 1/2$, then $|e| \le 1/2$ gives $\kappa_q - 6e + e^2 \ge \kappa_q - 5$ (in fact $\kappa_q - 11/4$), and hence $|(\kappa_q - 6e + e^2)s - \mathcal{C}(u)| \ge (\kappa_q - 5)/2 - 1 > \kappa_q/4 - 3/8$ for all $q \ge 4$ ($\kappa_q \ge 29$). Thus any nonzero $s$ has $|s| = 1/4$. After flipping sign, take $s = 1/4$, so $4e$ is odd and $|4e| + \sum |4u_k| \le 4$. Checking the integer partitions $(4e, 4u)$ with $\sum 4u_k = 1$ shows $|\mathcal{C}(u) - (\kappa_q - 6e + e^2)/4| < \kappa_q/4 - 3/8$ holds solely for $(4e, 4u) = (3,(1))$ (inner value $\kappa_q/4 - 1$) and $(4e, 4u) = (1,(2,-1))$ (inner value $\kappa_q/4 - 1/2$).
+
+Rescale to quarter units $B_i = 4b_i$, $L_{ij} = 4e_{ij}$, $X_A = 4a_A$, and $d_{ij} = \sum_{A \supset \{i,j\}} X_A$, with Parseval budget
+\begin{equation}
+\label{eq:quarter-parseval}
+\sum_i B_i^2 + \sum_{i < j} L_{ij}^2 + \sum_{|A|=3} X_A^2 \le 16.
+\end{equation}
+Let $\Gamma$ be the graph of active edges $\{i,j\}$ where $d_{ij} \neq 0$, having $m$ edges. Every active edge satisfies $d_{ij} = \pm 1$ and every vertex degree in $\Gamma$ is even since $\sum_{j \neq i} d_{ij} = 2\sum_{A \ni i} X_A$. Moreover, $\sum_{i < j} d_{ij} = 3\sum_A X_A$, so if $\Gamma$ is nonempty then $m \ge 3$. Also any triple with $|X_A| > 2$ is impossible, and we call $|X_A| = 2$ heavy and $|X_A| = 1$ light. Every active edge with $|L_{ij}| = 1$ lies in one heavy triple and one oppositely signed light triple, while an active edge with $|L_{ij}| = 3$ lies in one light triple and zero heavy triples. Inactive edges ($d_{ij} = 0$) carry no nonzero $|d_{ij}|$, though they may still carry nonzero $L_{ij}$ within budget~\eqref{eq:quarter-parseval}.
+
+Suppose $\Gamma \neq \varnothing$. If some active edge has $|L| = 3$ (costing $9$), at most one such edge exists, and the remaining at least $m - 1 \ge 2$ active edges cost at least $2$ and require a heavy triple (cost $4$) plus a light triple (cost $1$), totaling at least $9 + 2 + 4 + 1 = 16$. Equality forces $m = 3$ (a triangle) with a single heavy triple covering both $|L|=1$ edges, forcing that heavy triple to contain the $|L|=3$ edge as well, a contradiction. Hence all active edges have $|L| = 1$.
+
+If $m = 3$, $\Gamma$ is a triangle $T$ whose three active $d_{ij}$ values must share a common sign $\eta \in \{\pm 1\}$ since their sum is divisible by $3$. Thus $\sum_{A \ni i} X_A = \eta$ at each vertex $i \in T$. On the other hand, comparing $h(\mathbf{1})$ and $h(z^{\{i\}})$ yields
+\begin{equation}
+\label{eq:vertex-mod4}
+B_i + \sum_{j \neq i} L_{ij} + \sum_{A \ni i} X_A \in 4\Z.
+\end{equation}
+Before adding $B_i$ or any inactive incident coefficient $L_{ik}$ ($k \notin T$), the two active triangle edge weights contribute an even integer $L_{i,j_1} + L_{i,j_2} \in \{-2,0,2\}$ while $\sum_{A \ni i} X_A = \pm 1$, so the pre-adjustment vertex sum is odd and lies outside $4\Z$. Any inactive edge $\{i,k\}$ touching $i \in T$ has $k \notin T$ (since all three pairs inside $T$ are active) and touches at most one vertex of $T$, just as $B_i$ affects only vertex $i$. Hence parity restoration across all three vertices of $T$ consumes at least $3$ squared units outside the three triangle $L$-edges, leaving at most $16 - 3 - 3 = 10$ units for $X$. Now either two heavy triples cost $8$ (one must contain two triangle edges, hence equal $T$, requiring three distinct light triples and cost $8+3 = 11 > 10$), or one heavy triple equals $T$ and subtracting $\eta \mathbf{1}_T$ from $X$ produces a nonzero integer vector $V$ with $D_3 V = 0$. By inclusion-exclusion on the $8$ subsets $J \subseteq T$, $\sum_{A \cap T = J} V_A = (-1)^{3 - |J|} V_T \neq 0$, giving $\sum X_A^2 \ge 3 + 8 = 11 > 10$, impossible.
+
+If $m \ge 4$, at least two heavy triples are needed (three exhaust $12$ units before counting $m \ge 4$ edges and light triples). If the two heavy triples share at most one vertex ($|T_1 \cap T_2| \in \{0,1\}$), their supporting triangles are edge-disjoint, and each vertex belonging to a single heavy triple has even degree in $\Gamma$, forcing all three edges of both triangles to be active ($m = 6$). Since no light triple contains two edges of the same heavy triple, at least three light triples are required, costing at least $8 + 6 + 3 = 17 > 16$. If the two heavy triples share a pair $\{a,b\}$ ($T_1 = \{a,b,c\}$ and $T_2 = \{a,b,d\}$), their combined weight on $\{a,b\}$ exhausts the local budget $4$, forcing opposite heavy signs and inactive edge $\{a,b\}$, leaving the four active edges $\{a,c\},\{b,c\},\{a,d\},\{b,d\}$. A light triple cannot cover two edges of the same heavy triple (else it would coincide with it), nor one edge from $T_1$ and one from $T_2$ (which would require opposite signs simultaneously or lie along a disjoint pair), so four distinct light triples are required at cost $8 + 4 + 4 = 16$, leaving zero residual budget for any $B_i$ or inactive $L_{ik}$. At vertex $c$, the two active $|L|=1$ edges sum to an even integer while the triple sum is $\pm 1$, making the vertex sum~\eqref{eq:vertex-mod4} odd and outside $4\Z$ with zero budget left. Therefore $\Gamma$ is empty and $D_3 a = 0$.
+
+Now write the odd part $h_o = \ell + r_3$ ($\ell(z) = \sum_i b_i z_i$, $r_3(z) = \sum_{|A|=3} a_A z_A$). Because $h$ is $\pm 1$-valued, $h_o(z) = \frac{1}{2}(h(z) - h(-z)) \in \{0, \pm 1\}$. By Lemma~\ref{lem:low-sphere}, $r_3(\mathbf{1}) = r_3(z^{\{i\}}) = 0$, so $b_i \in \frac{1}{2}\Z$ and $r_3(z^S) = -8\sum_{A \subseteq S,\, |A|=3} a_A \in 2\Z$ for every $S$. If some $b_i$ is a non-integral half-integer, the balanced parity of $\ell$ forces $\ell(z) \in 2\Z + 1$ on half the cube, where $h_o \in \{\pm 1\}$ gives $\mathbb{E}[h_o^2] = 1/2$. At least two $b_i$ are non-integral half-integers since $\ell(\mathbf{1}) \in \Z$, giving $\sum b_i^2 \ge 1/2$ and forcing $r_3 = 0$ by orthogonality. If all $b_i \in \Z$, either some $|b_i| = 1$ (exhausting $1 \ge \mathbb{E}[h_o^2]$) or all $b_i = 0$ (making $h_o = r_3 \in 2\Z \cap \{0, \pm 1\} = \{0\}$). Hence $a = 0$, and $c_A = 0$ for all odd $|A| < n-1$. The converse holds because proper even masks support no remaining odd frequencies of $F$.
+
+For sharpness, $h = -1 + 2\cdot \mathbf{1}_{\{z_1=z_2=z_3=1\}} = \frac{1}{4}(-3 + z_1+z_2+z_3+z_{12}+z_{13}+z_{23}+z_{123})$ has $e_{ij} = a_{123} = 1/4$ on $\{1,2,3\}$, so~\eqref{eq:bal-local-poly} gives $|\hatG_F(\beta)| = 16M(\kappa_q/4 - 3/8) = \Delta_n^{\mathrm{bal}}$. Finally, in the zero class, whenever $h_o = \frac{1}{2}(\varepsilon_i z_i + \varepsilon_j z_j)$, setting $\tau = \varepsilon_i \varepsilon_j$ gives $h_e = 0$ on $z_j = \tau z_i$. Writing $h_e = b_\varnothing + \sum_{r < s} e_{rs} z_r z_s$ modulo $z_j - \tau z_i$ forces $e_{kl} = 0$ ($k,l \notin \{i,j\}$), $e_{ik} = -\tau e_{jk}$, and $b_\varnothing = -\tau e_{ij}$. Hence $h_e = \pm \frac{1}{2}(1 - \tau z_i z_j) K$ with $K \in \{1\} \cup \{z_i z_k : k \notin \{i,j\}\}$, which always has nonzero weight-$(n-2)$ support in $F$. Consequently, adding $c_A(F) = 0$ for all $|A| = n - 2$ recovers $\mathcal{I}_n$ whenever $F$ is balanced, $(n-4)$-resilient, non-$\sigma$-symmetric, and $D_n(F) < \Delta_n^{\mathrm{bal}}$.
+\end{proof}
+\section{Unconditional low-dimensional rigidity}
+\label{sec:low-dim}
+
+Theorem~\ref{thm:highest-rung-gaps}\textup{(a)} leaves the question of discharging lower-layer resilience unconditionally from the highest proper even layer alone. Using centered fiber multiplicities, we establish Theorem~\ref{thm:low-dim-unconditional} across dimensions $n \in \{3,\ldots,9\}$.
+
+\subsection{Centered four-face normal form}
+\label{subsec:four-face-normal}
+
+Fix $n \ge 5$, put $m = 2^{n-5}$ (so $C = 2^{n-1} = 16m$), and identify a $4$-mask $\beta$ with $[4]$. For each $S \subseteq [4]$, write the projected multiplicity of self-dual $F : B_n \to \{0,1\}$ as $w(S) = m + h(S)$, where $h(S^c) = -h(S)$ and $h(S) \in \{-m,\ldots,m\}$. Choose the eight independent representatives
+\[
+p = h(\varnothing),
+\qquad
+x = h(\{1,2\}),\quad y = h(\{1,3\}),\quad z = h(\{1,4\}),
+\qquad
+r_i = h(\{i\}) \quad (1 \le i \le 4),
+\]
+and set $H = \sum_{i=1}^4 r_i$, $A = 2(r_1+r_2)-H$, $B = 2(r_1+r_3)-H$, $C' = 2(r_1+r_4)-H$, and $d = (-x-y-z, -x+y+z, x-y+z, x+y-z)$. Walsh inversion on $B_4$ expresses the four local singletons $a_i = c_{\{i\}}$ and local triples $t_i = c_{[4]\setminus\{i\}}$ as
+\begin{equation}
+\label{eq:five-at}
+a_i = 2(p + d_i + H - 2r_i),
+\qquad
+t_i = 2(p + d_i - H + 2r_i),
+\end{equation}
+with sums $\sum_{i=1}^4 a_i = 4(2p + H)$ and $\sum_{i=1}^4 t_i = 4(2p - H)$.
+
+\begin{proposition}[Centered four-face normal form]
+\label{prop:four-face-normal}
+With $K = 68m^2 + H^2 - 2\sum_{i=1}^4 r_i^2$, $J = 24m^2 H - 6e_3(r)$, and
+\[
+W = 12xyz + 2(xyC' + xzB + yzA) - xBC' - yAC' - zAB,
+\]
+one has $K \ge 60m^2 > 0$ and
+\begin{equation}
+\label{eq:four-face-normal}
+\hatG_F([4]) = 8(J + W - Kp).
+\end{equation}
+In particular, $\hatG_F([4]) = 0$ is equivalent to $W = Kp - J =: T$, and whenever $L := 12x + 2A \neq 0$, putting $u = C'(2x-A)$, $v = B(2x-A)$, and $T' = T + xBC'$ factors the equation as
+\begin{equation}
+\label{eq:lyz-factor}
+(Ly + v)(Lz + u) = LT' + uv.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Substituting $\sum a_i$ and $\sum t_i$ into the linear part $-\frac{C^2}{128}(5\sum a_i + 29\sum t_i)$ of Theorem~\ref{thm:general-contraction} at $w=4$ gives $8m^2(-68p + 24H)$. For the cubic part, define $b(J') = \sum_{S \supseteq J'} h(S)$ and $B_U = \sum_{J' \supseteq U} (-1)^{|J'|-|U|} b(J')^2 = \sum_{S \cap T = U} h(S)h(T)$. Summing over the third input in~\eqref{eq:general-contraction} yields the cubic term $-2(\sum_i t_i B_{\{i\}} + \sum_i a_i B_{[4]\setminus\{i\}})$, where $b([4]) = -p$, $b([4]\setminus\{i\}) = -p - r_i$, $b(\{i,j\}) = h(\{i,j\}) - p - r_k - r_l$ ($\{k,l\}=[4]\setminus\{i,j\}$), and $b(\{i\}) = -a_i/2$. Expanding via~\eqref{eq:five-at} gives $8[(2\sum r_i^2 - H^2)p - 6e_3(r) + W]$, and adding the linear part proves~\eqref{eq:four-face-normal}. Multiplying $Lyz + uy + vz = T'$ by $L$ gives~\eqref{eq:lyz-factor}, while for $L = 0$ the equation reduces to $uy + vz = T'$.
+\end{proof}
+
+By coordinate permutations and global complementation $\sigma$, every $4$-face zero array may be normalized so that $r_1 \le r_2 \le r_3 \le r_4$ and $H \ge 0$. Extrema of $W$ occur at the eight box corners $\{\pm m\}^3$, and any admissible $T = Kp - J$ must be divisible by $\gcd(12, 2A, 2B, 2C', AB, AC', BC')$.
+
+\subsection{Analytic \texorpdfstring{$B_5$}{B5} and compressed \texorpdfstring{$B_6$}{B6} classifications}
+\label{subsec:b5-b6}
+
+\begin{theorem}[Unconditional $B_5$ rigidity]
+\label{thm:b5-unconditional}
+A self-dual Boolean function $F : B_5 \to \{0,1\}$ satisfies $\hatG_F(\beta) = 0$ for all $|\beta| = 4$ if and only if $F \in \mathcal{I}_5$, i.e., $F(x) = \frac{1}{2}(1 \pm \chi_{[5]}(x))$.
+\end{theorem}
+
+\begin{proof}
+Here $m = 1$. Corner bounds and gcd admissibility on $r_1 \le r_2 \le r_3 \le r_4$ with $H \ge 0$ leave two positive-$H$ candidates $(r,p,T) = ((-1,1,1,1),1,4)$ and $((0,1,1,1),1,5)$. Evaluating~\eqref{eq:four-face-normal} over $x,y,z \in \{-1,0,1\}$ for $r = (0,1,1,1)$ gives $W \in \{-15,-11,-4,-1,0,1,2,3,15\}$, which eliminates $T = 5$ and leaves only $r = (-1,1,1,1)$, $p = 1$, $T = 4$. On $r = (-1,1,1,1)$,~\eqref{eq:four-face-normal} simplifies to $3xyz - xy - xz - yz - x - y - z = 1$. Factoring~\eqref{eq:lyz-factor} for $x \in \{-1,0,1\}$ yields only permutations of $(-1,-1,0)$, $(-1,0,0)$, and $(-1,0,1)$, whose singleton vectors via~\eqref{eq:five-at} are $(-2,2,2,14)$, $(0,0,4,12)$, and $(-2,2,6,10)$ (with negatives when $H < 0$). Because $H = 0$ forces $|W| \le 20$ and $|J| \le 6$ while $K \ge 60$, necessarily $p = 0$. Hence every four-coordinate singleton sum lies in $\{-16, 0, 16\}$. Comparing two four-sums sharing three coordinates implies $a_i \equiv a_j \pmod{16}$ for all $i,j \in [5]$. None of the three nonzero-sum patterns has all entries congruent modulo $16$, so every four-sum vanishes, giving $a_1 = \cdots = a_5$ and $4a_i = 0$. Applying Theorem~\ref{thm:highest-rung-gaps}\textup{(a)} at $n=5$ ($q-3 = 1$) concludes $F \in \mathcal{I}_5$.
+\end{proof}
+
+\begin{theorem}[Compressed $B_6$ singleton closure and classification]
+\label{thm:b6-unconditional}
+A self-dual Boolean function $F : B_6 \to \{0,1\}$ satisfies $\hatG_F(\beta) = 0$ for all $|\beta| = 4$ if and only if $F \in \mathcal{I}_6$.
+\end{theorem}
+
+\begin{proof}
+Here $m = 2$. Corner bounds and gcd admissibility on $r_1 \le r_2 \le r_3 \le r_4$ with $H \ge 0$ leave $28$ candidate tuples $(r,p)$ with $H > 0$, while for $H = 0$ one has $|W| \le 160$, $|J| \le 12$, and $K \ge 240$, forcing $p = 0$ ($\sum a_i = 0$). Solving~\eqref{eq:lyz-factor} (together with $uy+vz=T'$ on the degenerate $L=0$ branch $r=(-2,0,2,2), p=1, x=1$, which yields $4$ solutions) across the remaining $28$ candidates isolates five solvable rows (adding $(0,1,1,1), p=1, T=-7$ to the four positive-sum candidates below) and reduces the possible pairs $(p,H)$ with nonzero singleton sums up to sign to $(1,2)$, $(1,3)$, and $(2,4)$, restricting every four-coordinate singleton sum to $\{0, \pm 16, \pm 20, \pm 32\}$.
+
+First, $(p,H) = (1,3)$ arises only at $r = (0,1,1,1)$, where~\eqref{eq:lyz-factor} yields the six permutations of $(0,1,2)$ and singleton vector $(2,2,6,10)$. If such a $4$-face occurred in $B_6$, adjoining a fifth coordinate singleton $b$ and replacing $2, 6, 10$ produces four-sums $18+b, 14+b, 10+b$ forming a three-term arithmetic progression of difference $4$, absent from $\{0, \pm 16, \pm 20, \pm 32\}$. Thus $\pm 20$ cannot occur, leaving all four-sums divisible by $16$ and forcing $a_i \equiv a_j \pmod{16}$ globally.
+
+Second, substituting~\eqref{eq:five-at} into $a_1 \equiv a_2 \equiv a_3 \equiv a_4 \pmod{16}$ when $H$ is even requires $y+z \equiv r_2-r_1$, $x+z \equiv r_3-r_1$, $x+y \equiv r_4-r_1 \pmod{4}$, forcing $(x,y,z) \equiv (-A/2, -B/2, -C'/2) + (2j, 2j, 2j) \pmod{4}$ for a common $j \in \{0,1\}$. Inspecting the remaining four positive-sum candidates ($(r,p) = ((-2,0,2,2),1), ((-2,1,1,2),1), ((0,0,1,1),1), ((-2,2,2,2),2)$) under these two residue classes leaves a unique positive-sum survivor, namely $r = (-2,1,1,2)$ and $(p,x,y,z) = (1,0,0,-1)$, which produces $(a_1,a_2,a_3,a_4) = (16,0,0,0)$ and $(t_1,t_2,t_3,t_4) = (-8,0,0,8)$ by~\eqref{eq:five-at}.
+
+Finally, if every four-sum is $0$, then $c_1 = 0$ as in Theorem~\ref{thm:b5-unconditional}. Otherwise normalize one face to $(16,0,0,0)$. Each further coordinate singleton $b$ forms a $4$-face with three zeros, so $b \in \{0, \pm 16\}$, and two entries of $16$ (or $-16$) would produce a forbidden face $(16,16,0,0)$. Thus at least four coordinates have singleton $0$, forming a $4$-mask $\beta_0$. Adjoining the unique coordinate of singleton $16$ to each triple $T \subset \beta_0$ forces $c_T = -8$ by the surviving rule above, giving $\sum_{T \subset \beta_0,\, |T|=3} c_T = -32$. Yet on $\beta_0$ all singletons vanish, so Corollary~\ref{cor:highest-poly} ($e_1 = s = 0$ via Appendix~\ref{app:box-absorption} Proposition~\ref{prop:int-box-absorption}) forces that triple sum to vanish, a contradiction. Hence $c_1 = 0$, and Theorem~\ref{thm:highest-rung-gaps}\textup{(a)} at $n=6$ yields $F \in \mathcal{I}_6$.
+\end{proof}
+
+Notice how Theorem~\ref{thm:b6-unconditional} eliminates the full $5^8 = 390{,}625$ array scan and the $86$-element singleton deletion tree, collapsing the proof to $28$ small Diophantine targets and four candidate rows, each tested in two residue classes.
+
+\subsection{Energy-enhanced overlap closure through dimension nine}
+\label{subsec:energy-overlap}
+
+For $n \in \{7,8,9\}$, local $4$-faces allow larger singleton tuples, yet combining deletion consistency with global Parseval energy forces $c_1 = 0$ from weight $4$ alone.
+
+\begin{proposition}[Energy-enhanced singleton closure]
+\label{prop:energy-overlap}
+For $5 \le n \le 9$, every self-dual Boolean function $F : B_n \to \{0,1\}$ satisfying $\hatG_F(\beta) = 0$ for all $|\beta| = 4$ has $c_1 = 0$.
+\end{proposition}
+
+\begin{proof}
+For $n \in \{5,6\}$ this is established in Theorems~\ref{thm:b5-unconditional} and~\ref{thm:b6-unconditional}. For each sorted singleton quadruple $w$ arising from a $4$-face zero array of~\eqref{eq:four-face-normal} at $m = 2^{n-5}$, let $\mathcal{D}(w)$ denote the set of compatible sorted pairs $((a_1,t_1),\ldots,(a_4,t_4))$ from zero $4$-faces preserving coordinate alignment, and define the minimal triple energy
+\[
+e(w) = \min_{P \in \mathcal{D}(w)} \sum_{(a,t) \in P} t^2.
+\]
+Construct sorted global singleton candidates $\mathcal{V}_k$ inductively by requiring every $(k-1)$-deletion to lie in $\mathcal{V}_{k-1}$ and imposing Parseval's bound $\sum_{i=1}^k v_i^2 \le C^2$. Because each $3$-subset of $[n]$ lies in $n-3$ masks of size $4$, every true global singleton vector $v = (c_{\{i\}})_{i=1}^n$ satisfies
+\begin{equation}
+\label{eq:energy-bound}
+\sum_{\beta \in \binom{[n]}{4}} e(v|_\beta)
+\le \sum_{\beta \in \binom{[n]}{4}} \sum_{\substack{T \subset \beta \\ |T|=3}} c_T^2
+\le (n-3)\left(C^2 - \sum_{i=1}^n v_i^2\right).
+\end{equation}
+
+Exact integer enumeration of~\eqref{eq:lyz-factor} across all $m = 2^{n-5}$ configurations yields the surviving candidate counts in dimensions $5$ through $9$. Dimension $n=5$ gives $|\mathcal{V}_4|=16 \to 1 \to 1$, $n=6$ gives $86 \to 4,4 \to 4$, $n=7$ gives $885 \to 22,12,11 \to 3$, $n=8$ gives $13{,}821 \to 316,39,34,34 \to 1$, and $n=9$ gives $280{,}527 \to 36{,}043,1{,}374,347,337,339 \to 3$.
+At $n=8$, only $v = \mathbf{0}$ survives~\eqref{eq:energy-bound}. At $n=7$ and $n=9$, the sole nonzero survivors up to permutation and sign are $(32,0,\ldots,0)$ (where every face $(0,0,0,32)$ forces opposite triple coefficient $-16$) and $(120,0,\ldots,0)$ (where every face $(0,0,0,120)$ forces opposite triple coefficient $+16$). Taking any four coordinates outside that lone singleton coordinate produces a $4$-mask $\beta_0$ with zero local singletons and all four triple coefficients equal to a common nonzero $t \in \{-16, 16\}$. Corollary~\ref{cor:highest-poly} ($s = 4t, Q = 4t^2, R = 4t^3$) then requires $16t^3 = 116 C^2 t$, hence $4t^2 = 29 C^2$, impossible for $|t| \le C$. Thus $c_1 = 0$ in all cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:low-dim-unconditional}]
+Part~\textup{(a)} combines Theorem~\ref{thm:weight2-all-n} at $n=3,4$, Theorem~\ref{thm:b5-unconditional}, and Theorem~\ref{thm:b6-unconditional}. For part~\textup{(b)}, Proposition~\ref{prop:energy-overlap} forces $c_1 = 0$ from weight $4$ alone on $B_7, B_8, B_9$. Applying the truncated form of Theorem~\ref{thm:all-dim-rigidity} starting at $q_0 = 4$ completes the classification.
+\end{proof}
+
+The finite enumeration in Proposition~\ref{prop:energy-overlap} evaluates the exact Diophantine equation~\eqref{eq:lyz-factor} in bounded integer arithmetic, records the aligned pairs $((a_i,t_i))$, filters sorted extensions by deletion consistency and Parseval energy~\eqref{eq:energy-bound}, and rules out the remaining two lone-singleton patterns analytically. The implementation, output counts, and reproduction instructions appear in Appendix~\ref{app:supplement}. Note that at $n=9$ the proof uses Lemma~\ref{lem:upper-half} explicitly, because the weight-$5$ Walsh layer can enter $\ker U_5$ at weight $6$ without vanishing, and weight $8$ controls it simultaneously with affine harmonic exclusion.
+\section{Quantitative stability and obstruction to approximate rigidity}
+\label{sec:stability}
+
+Exact rigidity raises two complementary questions regarding which spectral gaps protect $\mathcal{I}_n$ on $B_4, B_5, B_6$ and whether approximate vanishing on lower layers suffices in high dimensions. We prove Theorem~\ref{thm:b6-sharp} and Theorem~\ref{thm:fkn-obstruction}.
+
+\subsection{Exact gaps on \texorpdfstring{$B_4$}{B4} and \texorpdfstring{$B_5$}{B5}}
+\label{subsec:b4-b5-gaps}
+
+\begin{proposition}[Sharp gaps on $B_4$ and $B_5$]
+\label{prop:b4-b5-gaps}
+For every self-dual Boolean function $F : B_4 \to \{0,1\}$, either $F \in \mathcal{I}_4$ or $D_4(F) \ge 152$. For $F : B_5 \to \{0,1\}$ self-dual, either $F \in \mathcal{I}_5$ or $\max_{|\beta|=4} |\hatG_F(\beta)| \ge 32$. Both bounds are sharp, attained respectively by $\frac{1}{2}(1+\Maj(z_1,z_{123},z_{124}))$ on $B_4$ and uniquely by Hamming majority and anti-majority $\{x : |x| \ge 3\}, \{x : |x| \le 2\}$ on $B_5$.
+\end{proposition}
+
+\begin{proof}
+On $B_4$ ($C=8$), any two odd Walsh coefficients satisfy $c_A \equiv c_B \pmod{4}$ because $\frac{1}{2}(c_A - c_B)$ sums $4$ signs over antipodal representatives on which $\chi_A \neq \chi_B$. By Theorem~\ref{thm:weight2-all-n}, $|a_i|+|a_j| \le 8$ and $8|\hatG_F(\{i,j\})| = |a_i+a_j|(320-(a_i-a_j)^2)$. If $a_i \equiv 0 \pmod{4}$ with at least one nonzero coordinate, some pair has $|a_i+a_j| \ge 4$. Magnitude at least $8$ gives gap at least $256$, while magnitude $4$ forces $|a_i-a_j| \le 4$ by congruence and $|a_i|+|a_j|\le 8$, giving $\frac{4}{8}(320 - 16) = 152$. If $a_i \equiv 2 \pmod{4}$, two entries share a sign, so $|a_i+a_j| \ge 4$ yields gap at least $\frac{4}{8}(320-0) = 160$ when equal to $\pm 2$, and at least $256$ otherwise. On $B_4$, $\frac{1}{2}(1+\Maj(z_1,z_{123},z_{124}))$ has singleton vector $(4,0,0,0)$, achieving $D_4 = 152$ (exhaustive enumeration across all $256$ self-dual $B_4$ subsets gives multiplicities $8$ at $0$, $56$ at $152$, $72$ at $160$, $8$ at $256$, $56$ at $304$, and $56$ at $320$). On $B_5$, exhausting all $65{,}536$ self-dual subsets gives exactly two solutions on $|\beta|=4$ and minimum nonzero value $32$, achieved only at $\{x : |x| \le 2\}$ (imbalance $-32$ on every $4$-mask) and $\{x : |x| \ge 3\}$ ($+32$).
+\end{proof}
+
+\subsection{Sharp six-dimensional stability and \texorpdfstring{$2$-$(6,3,2)$}{2-(6,3,2)} block designs}
+\label{subsec:b6-sharp}
+
+Fix a $4$-mask $\beta \subseteq [6]$ and write its projected multiplicities as $w(u) = 2 + d_u$, $w(\bar u) = 2 - d_u$ ($d_u \in \{-2,-1,0,1,2\}$) for antipodal representatives $u = 0,\ldots,7$ of $B_4$. Expanding $\hatG_F(\beta)$ gives an odd cubic polynomial in $(d_0,\ldots,d_7)$ with $50$ nonzero monomials, linear part $-2176 d_0 + 768(d_1+d_2+d_4) - 768 d_7$, and coefficient greatest common divisor $8$. This congruence $\hatG_F(\beta) \in 8\Z$ is sharp on individual $4$-faces (the local configuration $a = (4,4,0,-28)$, $t_{\beta\setminus\{i\}} = (0,0,4,0)$ lifts to a self-dual $F \subseteq B_6$ attaining $\hatG_F(\beta) = 8$). Simultaneous vanishing across all fifteen $4$-masks forces a gap $72$ times larger.
+
+\begin{proof}[Proof of Theorem~\ref{thm:b6-sharp}]
+Enumerate all $5^8 = 390{,}625$ deviation arrays $d \in \{-2,\ldots,2\}^8$, retaining the $43{,}875$ arrays with $|\hatG_F(\beta)| \le 608$ (through $E = 96$, the sorted six-coordinate candidate set $\mathcal{V}_6(E)$ remains constant at the four tuples $\{(-16,0^5), (-16,0^4,16), (0^6), (0^5,16)\}$ before expanding at $E = 104$, and moreover every array realizing $(16,0,0,0)$ with $|\hatG_F(\beta)| \le 96$ forces opposite triple $t_0 = -8$, yielding contradictory imbalance $|\hatG_F([4])| = 7360 > 96$ on the resulting face $(0^4,-8^4)$, so $c_1 = 0$ holds through $E = 96$, and Appendix~\ref{app:supplement} records the threshold table). Recording admissible values of $d_0 = w_\beta(0) - 2$ alongside each sorted singleton quadruple yields $688$ quadruples, reducing by deletion consistency and $\sum a_i^2 \le 1024$ to $283$ sorted $5$-tuples and $96$ sorted $6$-tuples ($50$ up to global complementation).
+
+Define $s(x) = 2F(x) - 1 \in \{\pm 1\}$ and $h(z) = z_{[6]}(2F(z) - 1)$ as in~\eqref{eq:twist-odd-cubic}. On $R = \{i,j\}$ and $\beta = [6] \setminus R$, the four points of $B_6$ projecting to $0 \in B_\beta$ are $0$, $e_i$, $e_j$, and $e_i \oplus e_j$. Since $h(0) = s(0)$, $h(e_i) = -s(e_i)$, and $h(e_i \oplus e_j) = s(e_i \oplus e_j)$, we obtain
+\begin{equation}
+\label{eq:radius-two-fiber}
+s(e_i \oplus e_j) = 2 d_0(\beta) - h(0) + h(e_i) + h(e_j).
+\end{equation}
+Testing all $2^7 = 128$ sign assignments $(h(0), h(e_1),\ldots,h(e_6))$ per complementation class against the fifteen identities~\eqref{eq:radius-two-fiber} leaves $204$ admissible radius-two balls. Of these, $36$ have balanced middle-layer singleton residual $\sum_{i=1}^6 (a_i - a_i^{\le 2}) = 0$, and $20$ match a middle-layer lookup table of the $2^{10} = 1024$ selections of one representative from each of the ten antipodal pairs of weight $3$. Evaluating $\max_{|\beta|=4} |\hatG_F(\beta)|$ across all $69$ reconstructed self-dual subsets by direct triple summation and retaining the $26$ reconstructions satisfying $D_6(F) \le 608$ produces three pairs $(D_6(F), \max_{|A|=5} |c_A|)$ in the sorted, sign-reduced enumeration, namely $(0, 32)$ with count $12$, $(576, 2)$ with count $12$, and $(608, 16)$ with count $2$ (the other $43$ reconstructions give $D_6(F) \in \{640,984,1016,1024,1048,1696\}$).
+Hence $D_6(F) < 576 \iff F \in \mathcal{I}_6$. Moreover, for balanced $F$, $\min_{I \in \mathcal{I}_6} \mathbb{E}[(F-I)^2] = \frac{1}{2}(1 - \max_{|A|=5}|c_A|/32)$. On those three surviving outcomes, the bound $\frac{5}{6144} D_6(F)$ evaluates to $0$, $15/32$ (equality at $576$), and $95/192 > 1/4$ (strict inequality at $608$). For every remaining self-dual $F$, $D_6(F) \ge 616$ by the $8\Z$ divisibility above, so $\frac{5}{6144}(616) = 385/768 > 1/2 \ge \min_{I \in \mathcal{I}_6} \mathbb{E}[(F-I)^2]$.
+
+To characterize all extremizers at $D_6(F) = 576$, let $\mathcal{D}$ be any $2$-$(6,3,2)$ block design on $[6]$ (ten blocks of size $3$ and replication number $5$). Fixing a triple $T$ and putting $a = \mathbf{1}_{\{T \in \mathcal{D}\}}$, counting blocks meeting $T$ in $j$ points gives $N_3 = a$, $N_2 = 6 - 3a$, $N_1 = 3 + 3a$, and $N_0 = 1 - a$, showing that $\mathcal{D}$ selects one block from each complementary pair $\{T, T^c\}$. Put
+\[
+F_{\mathcal{D}} = \{x \in B_6 : |x| > 3\} \cup \{x \in B_6 : \supp(x) \in \mathcal{D}\}.
+\]
+Fixing one vertex, its link in $\mathcal{D}$ is a $2$-regular simple graph on five vertices, necessarily a $5$-cycle ($4!/2 = 12$ choices), which determines the complementary five blocks and gives precisely $12$ labelled designs (confirmed exhaustively across all $\binom{20}{10} = 184{,}756$ middle-layer $10$-sets). Direct calculation gives $c_{\{i\}} = -10$, $c_T = 6 - 8\mathbf{1}_{\{T \in \mathcal{D}\}}$ for $|T|=3$, and $c_{[6]\setminus\{i\}} = -2$. Every $4$-subset contains $10 - 5 - 5 + 2 = 2$ blocks of $\mathcal{D}$, seeing local vectors $a = (-10,-10,-10,-10)$ and $t = (-2,-2,6,6)$ up to permutation, so $\hatG_{F_{\mathcal{D}}}(\beta) = 576$ identically on all fifteen $4$-masks. Restoring global complementation $\sigma$ negates the constant singleton vector to $+10$ and doubles the count to $12 + 12 = 24$ distinct extremizers attaining $D_6(F) = 576$ and squared distance $\frac{1}{2}(1 - 2/32) = 15/32$.
+\end{proof}
+
+By way of comparison, flipping a single antipodal pair $\{x, \sigma x\}$ inside a signed parity indicator $F_0 \in \mathcal{I}_6$ (taking $x \in F_0$) gives face coefficients $c_B^{\mathrm{face}} = -2\chi_B(x|_\beta)$ for odd $B \subseteq \beta$ (relative to $F_0$), yielding $\hatG_{F'}(\beta) \in \{2176, -768, 0, 768, -2176\}$ according as $|x|_\beta \in \{0,1,2,3,4\}$ (where $|x|_\beta = \sum_{i \in \beta} x_i$). Across all $12 \cdot 32 = 384$ single-pair perturbations, $D_6(F') = 768$ when $|x|=3$ ($120$ cases) and $2176$ when $|x| \neq 3$ ($264$ cases). Thus single-pair perturbations exceed the true block-design extremizers by a minimum factor of $768/576 = 4/3$.
+
+\subsection{Two-defect rigidity, approximate pinning, and Boolean-defect stability}
+\label{subsec:defects-and-continuous}
+
+Calling an antipodal pair $\{x, \sigma x\}$ \emph{defective} if $|F \cap \{x, \sigma x\}| \in \{0,2\}$, exact closure on $B_6$ tolerates up to two defective pairs without assuming self-duality or balance. For all $F \subseteq B_6$ with at most two defective pairs ($|F| \in \{30,\ldots,34\}$), $D_6(F) = 0$ holds if and only if $F \in \mathcal{I}_6$. Exhausting all $52$ nonempty $S_6$-orbits of at most two defective pairs (verified across all $68$ ordered defect configurations, with face multiplicities $(b+j, b+g-j)$ over $b$ full and $g$ transversal projected pairs) while preserving defect coordinate positions during relational join gives empty six-coordinate closure in every nonzero defect configuration. Moreover, if all nonempty proper even Walsh coefficients vanish on $B_6$ and $F$ is non-$\sigma$-symmetric with $|F| \neq 32$, then $F(\sigma x) + F(x) = \frac{1}{32}(c_\varnothing + c_{[6]}\chi_{[6]}(x)) \in \{0,1,2\}$ forces $|F| \in \{16, 48\}$ (one parity class an antipodal transversal and the other empty or full), where all four $2^{16}$ searches yield positive minimum gaps $(32, 128, 1408, 1408)$.
+
+For real-valued perturbations of harmonic residuals in Lemma~\ref{lem:low-sphere}, write $h(z) = \sum_i b_i z_i + \sum_{d \ge 2} r_d(z)$ with $\|h\|_\infty \le 1$ and $\|D_d a^{(d)}\|_\infty \le \eta_d$. Put $A_d = \frac{1}{d}\binom{n}{d-1}\eta_d$ and $B_d = \frac{1}{d-1}\binom{n-1}{d-2}\eta_d$. Summing over $(d-1)$-sets and those containing $i$ gives $|r_d(\mathbf{1})| \le A_d$ and $|r_d(z^{\{i\}}) - r_d(\mathbf{1})| \le 2B_d$. Suppose $h$ is within $\tau \ge 0$ of $\{\pm 1\}$ on the radius-one ball around $\mathbf{1}$ and $(n-1)\tau + \sum_{d \ge 2} (d-1)A_d < 1$, and let $\varepsilon \in \{\pm 1\}$ be the rounded sign of $h(\mathbf{1})$. Since $\sum_{i=1}^n h(z^{\{i\}}) = (n-2)h(\mathbf{1}) - 2\sum_{d \ge 2}(d-1)r_d(\mathbf{1})$, letting $\ell$ count the neighbors $i \in [n]$ whose rounded sign at $z^{\{i\}}$ equals $-\varepsilon$ gives $2|\ell - 1| \le 2(n-1)\tau + 2\sum_{d \ge 2}(d-1)A_d < 2$, forcing $\ell = 1$. For that unique sign-flipped neighbor $j$, rounding yields $\varepsilon b_j \ge 1 - \tau - \sum_{d \ge 2} B_d$ and $\|h - \varepsilon z_j\|_2^2 \le 2\tau + 2\sum_{d \ge 2} B_d$.
+
+Finally, for continuous self-dual functions $f : B_6 \to [0,1]$, any convex mixture $f_t = (1+t\chi_A)/2$ ($|A|=5$, $|t| \le 1$) or $f = \frac{1}{2}(1 + \chi_{[6]} h)$ with $\{0,\pm 1\}$-valued harmonic cubic $h(z) = \frac{1}{8}(z_1-z_2)(z_3-z_4)(z_5-z_6)$ satisfies $D_6(f) = 0$ identically, so Booleanity must enter a quantitative bound explicitly. Measuring non-Booleanity by $r = \mathbb{E}[\min(f, 1-f)]$ and normalizing $\delta = D_6(f)/32^3$, rounding $f$ antipodally to a nearest Boolean self-dual function $F$ gives total variation distance $d_{\mathrm{TV}}(\mu_f, \mu_F) = r$ for $\mu_f = f/32$. Coupling three independent draws bounds $|\hatG_f(\beta) - \hatG_F(\beta)|/32^3 \le 4[1 - (1-r)^3] \le 12r$, whence Theorem~\ref{thm:b6-sharp} yields
+\[
+\min_{I \in \mathcal{I}_6} \mathbb{E}|f - I| \le \frac{80}{3}\delta + 321 r,
+\]
+and $\delta + 4[1 - (1-r)^3] < 9/512$ forces the rounded function $F$ into $\mathcal{I}_6$.
+
+\Needspace*{5\baselineskip}
+\subsection{The \texorpdfstring{$L$}{L}-block obstruction family}
+\label{subsec:proof-fkn-obstruction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fkn-obstruction}]
+Fix $L \ge 4$ and let $m = \lfloor (7/4)^L \rfloor$, $k = mL$, $q = 4k + 2$, and $n = q + 2$. Pick a subset $S \subseteq [n]$ of cardinality $q - 1 = 4k + 1$, and choose $m$ pairwise disjoint $L$-element blocks $B_1,\ldots,B_m \subseteq S$ (possible since $mL = k \le 4k + 1$). Put $R_0 = S \setminus \bigcup_{b=1}^m B_b$ ($|R_0| = 3k + 1$). Define in sign coordinates
+\[
+h_B(z) = 1 - 2\cdot\mathbf{1}_{\{\text{all } z_i \text{ equal on } B\}},
+\qquad
+H(z) = \prod_{b=1}^m h_{B_b}(z),
+\qquad
+f(z) = \chi_S(z) H(z),
+\]
+and set $F_L = \frac{1 + f}{2} : B_n \to \{0,1\}$. Every block factor $h_B \in \{\pm 1\}$ satisfies $h_B(-z) = h_B(z)$, while $|S| = q - 1$ is odd, so $f(-z) = -f(z)$ and $F_L$ is self-dual.
+
+Using the Fourier expansion
+\[
+\mathbf{1}_{\{\text{all } z_i = 1\}} + \mathbf{1}_{\{\text{all } z_i = -1\}} = 2^{1-L}\sum_{\substack{E \subseteq B \\ |E|\text{ even}}} z_E,
+\qquad
+h_B(z) = (1 - 2^{2-L}) - 2^{2-L}\sum_{\substack{\varnothing \neq E \subseteq B \\ |E|\text{ even}}} z_E,
+\]
+expanding $H$ as a product over $b=1,\ldots,m$ and multiplying by $\chi_S$ yields Fourier coefficients $\widehat{f}(A) = 0$ unless $A = S \setminus \bigcup_{b=1}^m E_b$ with each $E_b \subseteq B_b$ even. Since all blocks lie inside $S$, $A = S$ (with coefficient $\widehat{f}(S) = (1 - 2^{2-L})^m$) is the sole frequency of weight $q-1$, and all other frequencies have weight at most $q-3$. By Parseval's identity and Bernoulli's inequality, the Fourier mass below weight $q-1$ is
+\[
+\sum_{|A| < q-1} \widehat{f}(A)^2 = 1 - (1 - 2^{2-L})^{2m} \le 2m \cdot 2^{2-L} = 4m 2^{1-L} \le 8(7/8)^L \to 0.
+\]
+Moreover, every target $I_{A,\varepsilon} = \frac{1}{2}(1 + \varepsilon\chi_A)$ ($|A|=q+1$) has $\widehat{f}(A) = 0$ because $|A| > |S|$, so $\mathbb{E}[(F_L - I_{A,\varepsilon})^2] = \frac{1}{4}\mathbb{E}[(f - \varepsilon\chi_A)^2] = 1/2$.
+
+Now fix a $q$-mask $\beta \subseteq [n]$ and set $E_\beta = \frac{T_\beta}{3^{q-1}+1}$, where $T_\beta = 2^{2q-1}\hatG_{F_L}(\beta)/C^3$ is evaluated via Theorem~\ref{thm:general-contraction} (with even part $E = C\cdot \mathbf{1}_{\{\varnothing\}}$, as in Lemma~\ref{lem:mobius-dual}) and $b_A = \widehat{f}(A) = c_A/C$. Splitting the linear part $-(3^{|A|} + 2) b_A$ into $-\sum 3^{|A|} b_A$ and $-2\sum b_A$, observe first that $\sum_{A \subseteq \beta} b_A = \mathbb{E}[f \mid z|_\beta = \mathbf{1}_\beta] \in [-1,1]$, so $|2\sum_{A \subseteq \beta} b_A| / (3^{q-1}+1) \le 2 / 3^{4k+1}$.
+
+For the weighted linear sum $\sum_{A \subseteq \beta} 3^{|A|} b_A$, observe that if $R_0 \not\subseteq \beta$, then no frequency $A \in \supp(\widehat{f})$ lies inside $\beta$, making $E_\beta = 0$. Suppose $R_0 \subseteq \beta$. A frequency $A = S \setminus \bigcup_b E_b$ satisfies $A \subseteq \beta$ if and only if $C_b := B_b \setminus \beta \subseteq E_b$ for all $b$. Hence the sum factors over blocks as
+\[
+\frac{1}{3^{q-1}} \sum_{A \subseteq \beta} 3^{|A|} b_A
+= \prod_{b=1}^m \left( \widehat{h}_{B_b}(\varnothing)\mathbf{1}_{\{C_b = \varnothing\}} + \sum_{\substack{C_b \subseteq E_b \subseteq B_b \\ E_b \neq \varnothing,\ |E_b|\text{ even}}} (-2^{2-L}) 3^{-|E_b|} \right).
+\]
+Because $|[n]\setminus \beta| = 2$, at least $m - 2$ blocks satisfy $C_b = \varnothing$. On each such block, the $-2^{2-L}$ in $\widehat{h}_B(\varnothing) = 1 - 2^{2-L}$ merges into the sum over all even $E_b \subseteq B_b$, evaluating to
+\[
+1 - 2^{2-L}\sum_{\substack{E_b \subseteq B_b \\ |E_b|\text{ even}}} 3^{-|E_b|}
+= 1 - 2^{2-L}\cdot\frac{(1+1/3)^L + (1-1/3)^L}{2}
+= 1 - 2\bigl((2/3)^L + (1/3)^L\bigr) \in (0,1).
+\]
+On the at most two blocks with $C_b \neq \varnothing$, the bracket magnitude is bounded above by
+\[
+2^{2-L}\sum_{|E_b|\text{ even}} 3^{-|E_b|} = 2\bigl((2/3)^L + (1/3)^L\bigr) \le 1.
+\]
+Thus the main linear term obeys
+\[
+\frac{1}{3^{q-1}}\left|\sum_{A \subseteq \beta} 3^{|A|} b_A\right|
+\le \bigl[1 - 2\bigl((2/3)^L + (1/3)^L\bigr)\bigr]^{m-2}
+\le \exp\bigl(-2(m-2)(2/3)^L\bigr),
+\]
+which decays super-exponentially since $m(2/3)^L = \Theta((7/6)^L)$.
+
+Finally, for the cubic sum $\sum_{A,B,D \subseteq \beta} (-3)^{|D \setminus (A \cup B)|} b_A b_B b_D$, every $A,B,D \in \supp(\widehat{f})$ contains $R_0$, so $D \setminus (A \cup B) \subseteq \bigcup_{b=1}^m B_b$ has cardinality at most $k = mL$. Each block $h_{B_b}$ has $2^{L-1}$ even subsets, so $|\supp(\widehat{f})| \le (2^{L-1})^m = 2^{k-m} < 2^k$. Since $|b_A| \le 1$, there are at most $(2^k)^3 = 8^k$ triples $(A,B,D)$, giving normalized cubic magnitude at most $8^k \cdot 3^k / 3^{4k+1} = \frac{1}{3}(8/27)^k$. Summing over $\binom{n}{2} \le n^2/2$ masks $\beta$, where $n = 4k+4$, yields $\sum_{|\beta|=q} E_\beta^2 \to 0$ as $L \to \infty$ (already below $10^{-9}$ at $L = 16$).
+\end{proof}
+\section{Absorption thresholds and open problems}
+\label{sec:thresholds}
+
+Unconditional highest-layer rigidity depends on whether the root equation~\eqref{eq:highest-poly} eliminates nonzero degree-$(q-1)$ sums inside an unrestricted integer coefficient box or on balanced Boolean-realizable projections ($|F| = 2^{n-1}$). Both thresholds can be located precisely.
+
+\subsection{Integer-box versus Boolean-realizable phase transitions at \texorpdfstring{$q=4$}{q=4}}
+\label{subsec:q4-thresholds}
+
+For an even mask $\beta$ of size $q$ under $(q-3)$-local vanishing inside $\beta$, put $x_i = c_{\beta\setminus\{i\}} = 2y_i$ ($i \in \beta$) and $M = 2^{n-2} = C/2$. Equation~\eqref{eq:highest-poly} becomes
+\begin{equation}
+\label{eq:y-root}
+S^3 - 4S Q_y + 4 R_y = \kappa_q M^2 S,
+\qquad y_i \in [-M, M] \cap \Z,
+\end{equation}
+where $S = \sum y_i$, $Q_y = \sum y_i^2$, $R_y = \sum y_i^3$, and $\kappa_q = 3^{q-1} + 2$. For $q=4$ ($\kappa_4 = 29$), assume $y_1 \ge y_2 \ge y_3 \ge y_4$ and $S = 2h > 0$. Since $(M - t)(t + M/2)^2 \ge 0$ on $[-M,M]$ gives $4t^3 \le 3M^2 t + M^3$, summing over $y_1,\ldots,y_4$ yields $4R_y \le 3M^2 S + 4M^3$, while Cauchy--Schwarz ($4Q_y \ge S^2$) and~\eqref{eq:y-root} imply $4R_y \ge 29M^2 S$, forcing $26M^2 S \le 4M^3$ and $1 \le h \le M/13$. Setting $p = y_1+y_2-h$, $u = y_1+y_3-h$, and $v = y_1+y_4-h$ yields $p \ge u \ge |v|$ with $v > 0$ (since $h \le 2M$) and transforms~\eqref{eq:y-root} into $h(29M^2 - h^2 + p^2 + u^2 + v^2) = 6puv$, giving $h v^2 - 6puv + h(29M^2 - h^2 + p^2 + u^2) = 0$. Testing both discriminant roots $v = (3pu \pm \sqrt{\Delta})/h$ with $\Delta = 9p^2u^2 - h^2(29M^2 - h^2 + p^2 + u^2)$ subject to $\Delta$ being a perfect square, $h \mid (3pu \pm \sqrt{\Delta})$, $p \ge u \ge v > 0$, $h + p + u + v \equiv 0 \pmod{2}$, and inverse coordinates $y_1 = (h+p+u+v)/2$, $y_2 = (h+p-u-v)/2$, $y_3 = (h-p+u-v)/2$, $y_4 = (h-p-u+v)/2$ in $[-M,M]$ yields exact root counts for off-$e_1$ integer points up to permutation and simultaneous sign, finding zero off-sum roots for $n \in \{5,6,7,8\}$ ($M \in \{8,16,32,64\}$),
+two classes at $n = 9$ ($M = 128$, namely $y = (74,5,-26,-51)$ and $y = (121,32,-56,-91)$, giving $x = (148,10,-52,-102)$ with $e_1(x)=4$),
+and six classes at $n = 10$ ($M = 256$).
+Doubling $y$ when $M$ doubles preserves~\eqref{eq:y-root}, so unrestricted integer-box absorption fails at $q=4$ for every $n \ge 9$. Across all even mask sizes $q \ge 2$, the minimum gap $n - q$ at which an unrestricted integer-box off-sum root exists is $3$, achieved at $(n,q) = (9,6)$, where $y = (125,-57,-67,99,-29,-69)$ ($x = 2y$) satisfies $S=2$, $Q_y = 38{,}766$, $R_y = 2{,}084{,}570$, and $S^3 - 4SQ_y + 4R_y = 8{,}028{,}160 = 245 \cdot 128^2 \cdot 2$. Appendix~\ref{app:box-absorption} rules out gaps $1$ and $2$ directly for every even $q$, and any gap-$0$ ($n=q$) root doubles via $y \mapsto 2y$ to a gap-$1$ root, ruling out gap $0$ as well.
+
+Balanced Boolean realizability delays failure substantially further. When $F \subseteq B_n$ is balanced ($C = 2^{n-1}$) and only the local degree-$(q-1)$ coefficients $x_i = c_{\beta\setminus\{i\}}$ ($i \in \beta$) are nonzero on $\beta$, the projected multiplicity on $\beta$ is $w(z) = 2^{-q}(C + \sum_{i\in\beta} x_i z_{\beta\setminus\{i\}})$, where $z \mapsto (z_{\beta\setminus\{i\}})_{i \in \beta}$ permutes the sign cube bijectively for even $q$. Boundedness and integrality of $w(z) \in \{0,\ldots,2^{n-q}\}$ force
+\begin{equation}
+\label{eq:realizable-grid}
+\sum_{i\in\beta} |x_i| \le C,
+\qquad
+2^{q-1} \mid x_i,
+\qquad
+C + \sum_{i\in\beta} x_i \equiv 0 \pmod{2^q}.
+\end{equation}
+Put $x_i = 2^{q-1} y_i$ and $M_{\mathrm{loc}} = 2^{n-q}$. Then $\sum |y_i| \le M_{\mathrm{loc}}$, $S + M_{\mathrm{loc}} \equiv 0 \pmod{2}$, and for $q = 4$, $2p = y_1+y_2-y_3-y_4 \le M_{\mathrm{loc}}$ gives $p \le M_{\mathrm{loc}}/2$. At $M_{\mathrm{loc}} = 1$ ($n = 4$), $S + 1 \equiv 0 \pmod{2}$ allows only $|S| = 1$ (unit vector $y = \pm e_i$), where $S^3 - 4SQ_y + 4R_y = \pm 1 \neq \pm 29$, while for $M_{\mathrm{loc}} \ge 2$, $S$ is even and exact search yields zero balanced Boolean-realizable off-sum $q=4$ roots of $P_{n,4}$ through $M_{\mathrm{loc}} = 512$ ($n = 13$) and four classes at $M_{\mathrm{loc}} = 1024$ ($n = 14$).
+
+\begin{proposition}[First Boolean-realizable failure of local $q=4$ absorption]
+\label{prop:b14-realizable}
+For $q = 4$ and $4 \le n \le 13$, every balanced Boolean subset $F \subseteq B_n$ ($|F| = 2^{n-1}$) whose only nonconstant local Walsh coefficients on a $4$-mask $\beta$ lie at weight $3$ and which satisfies $\hatG_F(\beta) = 0$ has $e_1(x) = 0$. At $n = 14$, there exists a self-dual (hence balanced) subset $F \subseteq B_{14}$ whose global singletons $c_{\{1\}},\ldots,c_{\{14\}}$ and local $4$-mask singletons all vanish, and which realizes the off-sum local triple vector $x = (2504, -224, -288, -1976)$ on $\beta = [4]$ with $\hatG_F([4]) = 0$. More generally, for every even $q \ge 6$ and $n \ge q$, every balanced Boolean subset whose only nonconstant local Walsh coefficients on a $q$-mask $\beta$ lie at weight $q-1$ and which satisfies $\hatG_F(\beta) = 0$ must have $e_1(x) = 0$ whenever $n - q \le 9$ (so any balanced Boolean-realizable off-sum root requires $n - q \ge 10$).
+\end{proposition}
+
+\begin{proof}
+At $n = 14$ ($q = 4$, $C = 8192$, $M_{\mathrm{loc}} = 1024$), $x = (2504,-224,-288,-1976)$ has $y = x/8 = (313,-28,-36,-247)$, $S = 2$, $Q_y = 161{,}058$, $R_y = 15{,}526{,}466$, $S^3 - 4SQ_y + 4R_y = 60{,}817{,}408 = 29 \cdot 1024^2 \cdot 2$, and $\sum |x_i| = 4992 \le 8192$. The eight prescribed multiplicities $w(z) = 512 + \frac{1}{2}\sum y_i z_{[4]\setminus\{i\}}$ on $z_1 = 1$ (with $+1$ before $-1$) are $(513, 264, 475, 796, 483, 788, 577, 200)$, lying in $[0,1024]$. In each even fiber pick antipodal pairs in the remaining $10$ coordinates; in each of the four odd fibers pick antipodal pairs avoiding a fixed pair $\{v,-v\}$ plus $v$ twice and $-v$ twice (feasible since $796 \le 1022$). Completing opposite fibers by antipodal complementation makes every global singleton $c_{\{1\}},\ldots,c_{\{14\}}$ vanish while keeping $\hatG_F([4]) = 0$.
+
+For $q \ge 6$, first observe that $M_{\mathrm{loc}} = 1$ ($n = q$) forces $\sum |y_i| \le 1$ and $S \equiv 1 \pmod{2}$, leaving only the unit vectors $y = \pm e_i$, where $S^3 - 4SQ_y + 4R_y = \pm 1 \neq \pm \kappa_q$ since $\kappa_q = 3^{q-1} + 2 > 1$. Assuming $M_{\mathrm{loc}} \ge 2$, parity forces $S$ even, so a nonzero-sum root satisfies $S \ge 2$ up to sign, and~\eqref{eq:realizable-grid} gives $\sum |y_i| \le M_{\mathrm{loc}}$, so the sum of positive $y_i$ is at most $(M_{\mathrm{loc}}+S)/2$ and $4R_y \le (M_{\mathrm{loc}}+S)^3/2$, while $(3^{q-1}+1)M_{\mathrm{loc}}^2 S \le 4R_y \le 4M_{\mathrm{loc}}^3$ gives $S/M_{\mathrm{loc}} \le 4/(3^{q-1}+1)$. Combining these bounds forces
+\[
+M_{\mathrm{loc}} \ge \frac{4(3^{q-1}+1)}{\bigl(1 + 4/(3^{q-1}+1)\bigr)^3}.
+\]
+At $q=6$ the right-hand side is $976(61/62)^3 > 512$, and it increases strictly with $q$, forcing $M_{\mathrm{loc}} \ge 1024$ and $n - q \ge 10$.
+\end{proof}
+
+Notice that when arbitrary lower local frequencies are present, individual triple spectra of~\eqref{eq:y-root} can fail to vanish in $\hatG_F(\beta)$, as seen at $n=10$, where the triple vector $(296, 20, -104, -204)$ is a root of $P_{10,4}$ and lifts via centered four-face parameters $(p,x,y,z) = (0,-32,-32,-18)$ and $(r_1,r_2,r_3,r_4) = (32,13,-18,-29)$ in~\eqref{eq:five-at} and local singletons $(32,-92,32,20)$, giving actual imbalance $\hatG_F(\beta) = -448{,}992 \neq 0$.
+
+\subsection{Open problems}
+\label{subsec:open-problems}
+
+\begin{problem}[Single-layer classification above dimension six]
+\label{prob:high-single-layer}
+Determine whether vanishing of $\hatG_F(\beta)$ on the single highest proper even layer $|\beta| = q = 2\lfloor(n-1)/2\rfloor$ characterizes $\mathcal{I}_n$ among unrestricted self-dual Boolean functions $F : B_n \to \{0,1\}$ for $n \ge 7$ (in particular, weight $6$ alone on $B_7$ or $B_8$). Theorem~\ref{thm:low-dim-unconditional} establishes the result at $n=7,8$ when weight $4$ is added, while Proposition~\ref{prop:b14-realizable} exhibits a single-face failure of local $q=4$ absorption at $n=14$ (where the global highest proper even layer has weight $12$).
+\end{problem}
+
+\begin{problem}[Weight-four singleton closure in arbitrary dimension]
+\label{prob:weight4-singletons}
+Does vanishing of $\hatG_F(\beta)$ for all $|\beta| = 4$ imply $c_1 = 0$ for every self-dual Boolean function $F : B_n \to \{0,1\}$ and all $n \ge 5$? Proposition~\ref{prop:energy-overlap} confirms this through $n=9$.
+\end{problem}
+
+\begin{problem}[Case-free analytic $B_6$ proof and unrestricted balanced $B_6$]
+\label{prob:case-free-b6}
+Find a completely case-free analytic proof that $D_6(F) = 0$ forces $c_1 = 0$ for self-dual $F : B_6 \to \{0,1\}$, and classify all balanced subsets $F \subseteq B_6$ ($|F| = 32$) satisfying $D_6(F) = 0$ without assuming self-duality or resilience (extending the $222$-element balanced classification on $B_4$ in Section~\ref{subsec:necessity-self-duality}).
+\end{problem}
+
+\appendix
+\section{Unrestricted integer-box absorption}
+\label{app:box-absorption}
+
+In arbitrary dimension $n$, Theorem~\ref{thm:highest-rung-gaps} uses Boolean realizability constraints on $x_i = c_{\beta\setminus\{i\}}$. When $n \in \{q+1, q+2\}$, absorption holds even over the unrestricted even integer box without assuming Boolean realizability.
+
+\begin{proposition}[Unrestricted integer-box absorption]
+\label{prop:int-box-absorption}
+Let $q \ge 2$ be even and $n \in \{q+1, q+2\}$, and set $C = 2^{n-1}$ and $M = 2^{n-2}$. Let $x \in (2\Z \cap [-C, C])^q$ and define $P_{n,q}(x) = 2^{1-2q}(s^3 - 4sQ + 4R - \kappa_q C^2 s)$ as in~\eqref{eq:highest-poly}, where $\kappa_q = 3^{q-1} + 2$. Then
+\[
+P_{n,q}(x) = 0 \implies e_1(x) = s = 0.
+\]
+Moreover, for $q = 4$ and $n = 6$ ($M = 16$), the exact number of integer roots of $P_{6,4}$ in $(2\Z \cap [-32, 32])^4$ is $3{,}169$, while across the unrestricted box $[-16,16]^4$ in $y = x/2$ coordinates ($33^4 = 1{,}185{,}921$ tuples) the minimum nonzero values of $|P_{6,4}(2y)|$ are $17/16$ (odd $S$, at $(-16,-4,8,11)$), $143$ (nonzero even $S$, at $(-16,4,5,5)$), and $3/2$ ($S = 0$, at $(-2,0,1,1)$).
+\end{proposition}
+
+\begin{proof}
+Put $x_i = 2y_i$ with $y_i \in [-M, M] \cap \Z$, and write $S = \sum y_i$, $Q_y = \sum y_i^2$, $R_y = \sum y_i^3$, so $P_{n,q}(2y) = 0$ is equivalent to $S^3 - 4S Q_y + 4 R_y = \kappa_q M^2 S$. Reducing modulo $4$ forces $S$ to be even whenever $q \ge 4$ (for $q = 2$,~\eqref{eq:two-mask-general} gives $P_{n,2}(a,b) = \frac{a+b}{8}((a-b)^2 - 5C^2)$, and $(a-b)^2 \le 4C^2 < 5C^2$ forces $a+b = 0$ directly). By sign symmetry assume $S \ge 2$ at a hypothetical nonzero-sum root.
+
+Case $q = 4, n = 5$ ($M = 8$, $\kappa_4 = 29$). Cauchy--Schwarz gives $4Q_y \ge S^2$, so $4R_y = S(1856 + 4Q_y - S^2) \ge 1856 S$. Summing $(8-t)(t+4)^2 \ge 0$ ($4t^3 \le 192t + 512$) over $y_1,\ldots,y_4 \in [-8,8]$ gives $4R_y \le 192 S + 2048$. Thus $1664 S \le 2048$, impossible for $S \ge 2$.
+
+Case $q = 4, n = 6$ ($M = 16$, $\kappa_4 = 29$). Expanding $(16-t)(t+7)^2 \ge 0$ on $[-16,16]$ yields $4(t^3 - 2t^2) \le 700 t + 3136$. Since $2 \le S \le 64$, summation gives $4R_y - 4S Q_y \le 700 S + 12{,}544$, whence $S(6724 - S^2) \le 12{,}544$. The left-hand side is concave on $[2,64]$ with endpoint values $2(6724-4) = 13{,}440 > 12{,}544$ and $64(6724-4096) = 168{,}192 > 12{,}544$, a contradiction. When $S = 0$, $P_{6,4} = 0$ reduces to $e_3(y) = 0$. Since $e_1 = e_3 = 0$, the quartic polynomial with roots $y_1,y_2,y_3,y_4$ is even, so the four roots form two opposite pairs $\{a, -a, b, -b\}$. Counting ordered tuples across the $16$ positive magnitudes gives $1 + 16\cdot 12 + 16\cdot 6 + \binom{16}{2}\cdot 24 = 3{,}169$. An exhaustive check of all $33^4$ integer tuples recovers these $3{,}169$ roots and the three stated nonzero minima.
+
+Case $q \ge 6$ even ($M = 2^{n-2} \le 2^q$). From $S \le q M$, $4Q_y - S^2 \ge -q^2 M^2$, so $4R_y \ge (\kappa_q - q^2) M^2 S$. On $[-M,M]$, $(M-t)(t+M/2)^2 \ge 0$ gives $4t^3 \le 3M^2 t + M^3$, whose sum is $4R_y \le 3M^2 S + qM^3$. Combining bounds and using $S \ge 2$ gives $(3^{q-1} - 1 - q^2)\cdot 2 \le q M \le q 2^q$. At $q = 6$ this reads $412 \le 384$, false (and at $q=6, n=7$, $412 \le 192$). For $q \ge 6$, $f(q) = 3^{q-1} - 1 - q^2$ satisfies $f(q+2) - 9f(q) = 8q^2 - 4q + 4 > 0$, while $(q+2)2^{q+2} / (q 2^q) = 4(q+2)/q < 6 < 9$, completing the induction.
+\end{proof}
+\section{Computational supplement}
+\label{app:supplement}
+
+Every finite enumeration and exact-arithmetic boundary check cited in the text is implemented in standard-library Python (version $3.10$ or later) in the companion repository (\texttt{supplement/} directory and release archive \texttt{supplement.zip}), together with direct verification routines, while analytic arguments such as approximate pinning in Section~\ref{subsec:defects-and-continuous} are established in the text. Table~\ref{tab:artifact-map} records the correspondence between manuscript results and modules in the supplement.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between manuscript results and computational supplement modules.}
+\label{tab:artifact-map}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript claim & Supplement module & Scope verified \\
+\midrule
+Thms.~\ref{thm:monotone-coupling},~\ref{thm:general-contraction},~\ref{thm:weight2-all-n}, Prop.~\ref{prop:full-profile} & \texttt{contraction.py} & $435$ sets ($6{,}960$ checks), $B_4$ full, $B_5$--$B_8$ dict. \\
+Thms.~\ref{thm:degree-separation},~\ref{thm:mixed-counterexamples},~\ref{thm:fkn-obstruction} (\S\ref{subsec:proof-fkn-obstruction}), Prop.~\ref{prop:b14-realizable} & \texttt{contraction.py} & $n \le 10$ families, $B_{14}$, FKN bounds \\
+Thms.~\ref{thm:low-dim-unconditional},~\ref{thm:b5-unconditional},~\ref{thm:b6-unconditional}, Props.~\ref{prop:energy-overlap},~\ref{prop:b14-realizable} & \texttt{four\_face\_cert.py} & $n=5..9$ closure, $q=4,6$ MITM \\
+Proposition~\ref{prop:int-box-absorption} & \texttt{four\_face\_cert.py} & $33^4$ box ($3^8, 5^8$ in \S\S\ref{sec:low-dim}--\ref{sec:stability}) \\
+Prop.~\ref{prop:b4-b5-gaps} (\S\ref{subsec:b4-b5-gaps}), Thms.~\ref{thm:b6-sharp} (\S\ref{subsec:b6-sharp}),~\ref{thm:highest-rung-gaps}, \S\ref{subsec:defects-and-continuous} & \texttt{stability\_cert.py} & $772$/$775$ graphs, $69$ sets, $52$/$68$ defects \\
+Suite runner and checksum manifest & \texttt{verify.py}, \texttt{report.json} & All checks and \texttt{SHA256SUMS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:b6-cutoffs} summarizes the perturbed $5^8 = 390{,}625$ projected array closure used in Section~\ref{subsec:b6-sharp}, showing the invariant four-tuple candidate set $\mathcal{V}_6(E)$ through bound $E = 96$ (where aligned $-8$ triple imbalance $7360 > 96$ eliminates the three nonzero candidates, leaving only $(0^6)$), the first expansion at $E = 104$, and complete closure through $E = 608$ prior to radius-two fiber reconstruction.
+
+\begin{table}[ht]
+\centering
+\caption{Sorted singleton closure counts from the $5^8$ four-face enumeration on $B_6$ at perturbation threshold $E$.}
+\label{tab:b6-cutoffs}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Cutoff $E$ & Local arrays & $|\mathcal{V}_4(E)|$ & $|\mathcal{V}_5(E)|$ & $|\mathcal{V}_6(E)|$ \\
+\midrule
+0 & 3,481 & 86 & 4 & 4 \\
+48 & 5,449 & 152 & 4 & 4 \\
+88 & 7,825 & 200 & 6 & 4 \\
+96 & 9,185 & 218 & 6 & 4 \\
+104 & 9,473 & 226 & 8 & 6 \\
+568 & 40,615 & 664 & 251 & 86 \\
+576 & 42,043 & 672 & 261 & 86 \\
+608 & 43,875 & 688 & 283 & 96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To reproduce and verify all checks, byte-exact report consistency, and SHA-256 digests without generating bytecode files, enter the \texttt{supplement/} directory of the companion repository (or unpack \texttt{supplement.zip} into an empty directory) and execute the read-only validation command
+\begin{verbatim}
+python -B verify.py --check-report
+\end{verbatim}
+\Needspace*{3\baselineskip}
+To regenerate the report and manifest inside a disposable working copy, run
+\begin{verbatim}
+python -B verify.py --write-report
+\end{verbatim}
+Execution under optimization flags (\texttt{-O}) is rejected with exit code~$2$.
+
+\section*{Authorship, steering, and AI provenance}
+This manuscript is released as an open-access, AI-assisted mathematical preprint for independent verification and reuse by human researchers and automated research agents alike. The human author (Won Chul Yang) originated the cubic meet--join imbalance inverse problem as the conceptual seed, set the research direction, theorem objectives, and audit constraints, and assumes public responsibility for releasing the manuscript and companion verification artifact.
+
+AI agent workflows built on the OpenAI GPT and Google Gemini model families carried out general-dimensional analytic proof exploration and development, counterexample and extremizer searches, implementation of the pure-Python verification suite, two rounds of multi-seat adversarial mathematical and software cross-auditing, and \LaTeX{} typesetting. Every theorem carries a self-contained argument in the text, and all finite classifications, stability thresholds, and explicit witnesses are checked deterministically by the accompanying standard-library Python suite ($1{,}403{,}604$ checks via \texttt{python -B verify.py -{}-check-report}). Readers and downstream agents are invited to verify all proofs and calculations directly and build on the results.
+
+\begin{thebibliography}{10}
+
+\bibitem{Carlet21}
+C.~Carlet.
+\newblock {\em {Boolean} Functions for Cryptography and Coding Theory}.
+\newblock Cambridge University Press, Cambridge, 2021.
+\newblock \href {https://doi.org/10.1017/9781108606806}
+  {\path{doi:10.1017/9781108606806}}.
+
+\bibitem{DFKO07}
+I.~Dinur, E.~Friedgut, G.~Kindler, and R.~O'Donnell.
+\newblock On the {Fourier} tails of bounded functions over the discrete cube.
+\newblock {\em Israel Journal of Mathematics}, 160:389--412, 2007.
+\newblock \href {https://doi.org/10.1007/s11856-007-0068-9}
+  {\path{doi:10.1007/s11856-007-0068-9}}.
+
+\bibitem{Filmus16}
+Y.~Filmus.
+\newblock {Friedgut--Kalai--Naor} theorem for slices of the {Boolean} cube.
+\newblock {\em Chicago Journal of Theoretical Computer Science}, 2016:Art.~14,
+  17~pp., 2016.
+\newblock \href {https://doi.org/10.4086/cjtcs.2016.014}
+  {\path{doi:10.4086/cjtcs.2016.014}}.
+
+\bibitem{Filmus16basis}
+Y.~Filmus.
+\newblock An orthogonal basis for functions over a slice of the {Boolean}
+  hypercube.
+\newblock {\em Electronic Journal of Combinatorics}, 23(1):P1.23, 23~pp., 2016.
+\newblock \href {https://doi.org/10.37236/4567} {\path{doi:10.37236/4567}}.
+
+\bibitem{Filmus23}
+Y.~Filmus.
+\newblock Junta threshold for low degree {Boolean} functions on the slice.
+\newblock {\em Electronic Journal of Combinatorics}, 30(1):P1.55, 2023.
+\newblock \href {https://doi.org/10.37236/11115} {\path{doi:10.37236/11115}}.
+
+\bibitem{FilmusIhringer19}
+Y.~Filmus and F.~Ihringer.
+\newblock {Boolean} constant degree functions on the slice are juntas.
+\newblock {\em Discrete Mathematics}, 342(12):111614, 2019.
+\newblock \href {https://doi.org/10.1016/j.disc.2019.111614}
+  {\path{doi:10.1016/j.disc.2019.111614}}.
+
+\bibitem{Friedgut98}
+E.~Friedgut.
+\newblock {Boolean} functions with low average sensitivity depend on few
+  coordinates.
+\newblock {\em Combinatorica}, 18(1):27--35, 1998.
+\newblock \href {https://doi.org/10.1007/PL00009809}
+  {\path{doi:10.1007/PL00009809}}.
+
+\bibitem{FKN02}
+E.~Friedgut, G.~Kalai, and A.~Naor.
+\newblock {Boolean} functions whose {Fourier} transform is concentrated on the
+  first two levels.
+\newblock {\em Advances in Applied Mathematics}, 29(3):427--437, 2002.
+\newblock \href {https://doi.org/10.1016/S0196-8858(02)00024-6}
+  {\path{doi:10.1016/S0196-8858(02)00024-6}}.
+
+\bibitem{Gottlieb66}
+D.~H. Gottlieb.
+\newblock A certain class of incidence matrices.
+\newblock {\em Proceedings of the American Mathematical Society},
+  17(6):1233--1237, 1966.
+\newblock \href {https://doi.org/10.1090/S0002-9939-1966-0204305-9}
+  {\path{doi:10.1090/S0002-9939-1966-0204305-9}}.
+
+\bibitem{HSS99}
+A.~S. Hedayat, N.~J.~A. Sloane, and J.~Stufken.
+\newblock {\em Orthogonal Arrays: Theory and Applications}.
+\newblock Springer Series in Statistics. Springer-Verlag, New York, 1999.
+\newblock \href {https://doi.org/10.1007/978-1-4612-1478-6}
+  {\path{doi:10.1007/978-1-4612-1478-6}}.
+
+\bibitem{KellerKlein20}
+N.~Keller and O.~Klein.
+\newblock A structure theorem for almost low-degree functions on the slice.
+\newblock {\em Israel Journal of Mathematics}, 240:179--221, 2020.
+\newblock \href {https://doi.org/10.1007/s11856-020-2062-4}
+  {\path{doi:10.1007/s11856-020-2062-4}}.
+
+\bibitem{NisanSzegedy94}
+N.~Nisan and M.~Szegedy.
+\newblock On the degree of {Boolean} functions as real polynomials.
+\newblock {\em Computational Complexity}, 4:301--313, 1994.
+\newblock \href {https://doi.org/10.1007/BF01263419}
+  {\path{doi:10.1007/BF01263419}}.
+
+\bibitem{ODonnell14}
+R.~O'Donnell.
+\newblock {\em Analysis of {Boolean} Functions}.
+\newblock Cambridge University Press, New York, 2014.
+\newblock \href {https://doi.org/10.1017/CBO9781139814782}
+  {\path{doi:10.1017/CBO9781139814782}}.
+
+\bibitem{Siegenthaler84}
+T.~Siegenthaler.
+\newblock Correlation-immunity of nonlinear combining functions for
+  cryptographic applications.
+\newblock {\em IEEE Transactions on Information Theory}, 30(5):776--780, 1984.
+\newblock \href {https://doi.org/10.1109/TIT.1984.1056949}
+  {\path{doi:10.1109/TIT.1984.1056949}}.
+
+\bibitem{Tarannikov00}
+Y.~Tarannikov.
+\newblock On resilient {Boolean} functions with maximal possible nonlinearity.
+\newblock In B.~K. Roy and E.~Okamoto, editors, {\em Progress in Cryptology --
+  INDOCRYPT 2000}, volume 1977 of {\em Lecture Notes in Computer Science},
+  pages 19--30, Berlin, 2000. Springer.
+\newblock \href {https://doi.org/10.1007/3-540-44495-5_3}
+  {\path{doi:10.1007/3-540-44495-5_3}}.
+
+\bibitem{XiaoMassey88}
+G.-Z. Xiao and J.~L. Massey.
+\newblock A spectral characterization of correlation-immune combining
+  functions.
+\newblock {\em IEEE Transactions on Information Theory}, 34(3):569--571, 1988.
+\newblock \href {https://doi.org/10.1109/18.6037} {\path{doi:10.1109/18.6037}}.
+
+\end{thebibliography}
+
+\end{document}
