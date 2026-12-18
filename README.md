@@ -1,5 +1,10 @@
 # Parity Rigidity from Cubic Meet--Join Statistics on the Boolean Cube
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25383891.svg)](https://doi.org/10.5281/zenodo.25383891)
+[![DOI v0.9.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25383892.svg)](https://doi.org/10.5281/zenodo.25383892)
+[![alphaXiv AI Track](https://img.shields.io/badge/alphaXiv-AI%20Track-0b7285)](https://www.alphaxiv.org/abs/2612.parity-rigidity-meet-join-statistics)
+[![HAL](https://img.shields.io/badge/HAL-hal--05916003v1-1c4f8a)](https://hal.science/hal-05916003)
+
 **Release:** `v0.9.0` (Open-Access AI-Assisted Preprint Edition, `2026-12-18`)  
 **Human Author (Seed & Steering):** Won Chul Yang (Independent Researcher; ORCID [`0009-0004-6447-2688`](https://orcid.org/0009-0004-6447-2688))  
 **2020 Mathematics Subject Classification:** `06E30, 94D10, 42C10, 05B05`  
@@ -54,11 +59,10 @@ See [supplement/README.md](supplement/README.md) for section-by-section coverage
 
 ## Cross-Channel Release Index (`v0.9.0`)
 
-- **GitHub Repository & Release Tag `v0.9.0`:** `https://github.com/ycmath/cubic-meet-join-parity-rigidity`
-- **Zenodo Concept / Version DOI:** *(Pending mint on release `v0.9.0` archival)*
-- **HAL Preprint:** *(Pending submission)*
-- **OSF Preprints:** *(Pending submission)*
-- **alphaXiv (`AI Track`):** *(Pending submission)*
+- **GitHub Repository & Release Tag `v0.9.0`:** [`https://github.com/ycmath/cubic-meet-join-parity-rigidity`](https://github.com/ycmath/cubic-meet-join-parity-rigidity) ([Release `v0.9.0`](https://github.com/ycmath/cubic-meet-join-parity-rigidity/releases/tag/v0.9.0))
+- **Zenodo Concept DOI (cite all versions):** [`https://doi.org/10.5281/zenodo.25383891`](https://doi.org/10.5281/zenodo.25383891) (`v0.9.0` Version DOI: [`https://doi.org/10.5281/zenodo.25383892`](https://doi.org/10.5281/zenodo.25383892))
+- **alphaXiv (`AI Track`, published):** [`https://www.alphaxiv.org/abs/2612.parity-rigidity-meet-join-statistics`](https://www.alphaxiv.org/abs/2612.parity-rigidity-meet-join-statistics)
+- **HAL Preprint (`hal-05916003v1`):** [`https://hal.science/hal-05916003`](https://hal.science/hal-05916003) (deposited `2026-12-18`, awaiting standard HAL moderation)
 
 ---
 
@@ -71,6 +75,8 @@ See [supplement/README.md](supplement/README.md) for section-by-section coverage
   year         = {2026},
   month        = dec,
   version      = {0.9.0},
+  doi          = {10.5281/zenodo.25383891},
+  howpublished = {HAL hal-05916003v1; alphaXiv AI Track; Zenodo},
   note         = {Open-access AI-assisted preprint (v0.9.0); ORCID: 0009-0004-6447-2688},
   url          = {https://github.com/ycmath/cubic-meet-join-parity-rigidity}
 }
